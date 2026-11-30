@@ -139,7 +139,11 @@ html body .np-text.live .np-scroll { display: inline-flex; animation: np-marquee
 /* ---------- Site-wide rights footnote (every screen, above the panels) ---------- */
 .rights-note { position: fixed; left: 1.1rem; bottom: .75rem; z-index: 2147483000; pointer-events: none; user-select: none;
   font: 500 .5rem/1 var(--font-mono); letter-spacing: .16em; text-transform: uppercase; color: rgba(var(--text-rgb), .42); }
-@media (max-width: 760px) { .rights-note { left: 0; right: 0; text-align: center; bottom: .5rem; font-size: .44rem; } }
+.rights-note { transition: opacity .3s ease-out; }
+.rights-note.is-hidden { opacity: 0; }
+/* Phones: drop it. At 7px it was unreadable, sat over cards and text, and
+   the footer already carries the same line. */
+@media (max-width: 760px) { .rights-note { display: none; } }
 
 /* ---------- Resume as a document on the page ---------- */
 .resume-actions { display: flex; flex-wrap: wrap; gap: .8rem; margin: 0 0 3.5rem; }

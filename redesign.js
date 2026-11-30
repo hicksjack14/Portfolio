@@ -218,9 +218,20 @@
     Object.keys(map).forEach(function (id) { var s = document.getElementById(id); if (s) io.observe(s); });
   }
 
+  /* The fixed rights note says the same thing as the footer, so hide it
+     while the footer is on screen instead of showing the line twice. */
+  function initRightsNote() {
+    var note = document.querySelector('.rights-note');
+    var footer = document.querySelector('.site-footer');
+    if (!note || !footer || !('IntersectionObserver' in window)) return;
+    new IntersectionObserver(function (entries) {
+      note.classList.toggle('is-hidden', entries[0].isIntersecting);
+    }).observe(footer);
+  }
+
   function init() {
     initRoles(); initNumbers(); initReveal();
-    initScrollPeek(); initWaveSections();
+    initScrollPeek(); initWaveSections(); initRightsNote();
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();

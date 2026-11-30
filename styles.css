@@ -1388,6 +1388,9 @@ body {
 
 /* section-specific vertical positions */
 #about  .section-nav-btn { bottom: 7rem; }
+/* Reserve room under the About text for that button. At ~1024px the text
+   column is narrow enough to run long, and the button sat on its last line. */
+#about { padding-bottom: 13rem; }
 #resume .section-nav-btn { bottom: 20rem; }
 
 /* Photo filling the dead space in the resume's Education/Skills column,
@@ -1976,8 +1979,10 @@ body {
   .corner-item.bottom-left,
   .corner-item.bottom-right { display: none; }
 
+  /* minmax(0, 1fr), not 1fr: a plain 1fr track grows to its widest
+     child (the logo stages), which pushed the cards ~70px off a phone screen */
   .personal-projects-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .site-footer {
@@ -2038,6 +2043,12 @@ body {
   .about-grid,
   .contact-grid {
     gap: 2rem;
+  }
+
+  /* Contact stacks on phones: email + socials, then the download widget.
+     It stayed two columns before, which pushed the widget off-screen. */
+  .contact-grid {
+    grid-template-columns: minmax(0, 1fr);
   }
 
   /* Landing nav */
@@ -2683,3 +2694,53 @@ html[data-song] .robot-claude-logo .claude-core { fill: var(--text); }
 
 /* Once a song is chosen, project panels follow the song theme instead of their own brand accent */
 html[data-song] .project-panel { --panel-accent: var(--accent) !important; --panel-accent-rgb: var(--accent-rgb) !important; }
+
+/* ── PHONE + TOUCH PASS (2026-11-24 refresh) ──
+   1. Bigger invisible tap areas on small controls. The ::after box catches
+      the finger; nothing visible changes. Only on touch screens.
+   2. Micro labels (8.8–10px) bumped to ~11px on phones so they're readable. */
+@media (pointer: coarse) {
+  .social-icon-link,
+  .np-playpause,
+  .spotify-btn,
+  .pp-link,
+  .contact-link { position: relative; }
+
+  .song-btn::after,
+  .np-playpause::after,
+  .spotify-btn::after,
+  .social-icon-link::after,
+  .pp-link::after,
+  .contact-link::after {
+    content: "";
+    position: absolute;
+  }
+  .song-btn::after          { inset: -7px -2px; }   /* 30px pad → 34×44 */
+  .np-playpause::after      { inset: -12px; }
+  .spotify-btn::after       { inset: -5px; }
+  .social-icon-link::after  { inset: -14px -6px; }  /* stays inside the row gap */
+  .pp-link::after,
+  .contact-link::after      { inset: -12px -4px; }
+}
+
+@media (max-width: 768px) {
+  .pp-label,
+  .pp-meta,
+  .pp-link,
+  .section-label,
+  .panel-label,
+  .resume-col-label,
+  .robot-eyebrow,
+  .project-data.year { font-size: 0.7rem; }
+
+  /* Download widget: time + files as two equal columns so each value
+     sits under its own label (they ran together once wrapped) */
+  .dw-col-time,
+  .dw-col-files { flex: 1 1 0; }
+}
+
+/* Tablet portrait (iPad ~820px): the 420px resume photo poked 5px past
+   the right edge and made the page scroll sideways. */
+@media (min-width: 769px) and (max-width: 1000px) {
+  .resume-photo { width: min(420px, 38vw); }
+}

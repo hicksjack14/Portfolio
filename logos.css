@@ -100,6 +100,12 @@
 /* Crates = the big card: animated logo (mark left, lettering right) on top, bio below */
 .personal-project-card--crates .lg-stage { min-height: 300px; margin-bottom: 1.6rem; }
 .personal-project-card--crates .lg-stage .lg { --h: clamp(130px, 14vw, 190px); }
+/* Phones: the lockup is ~3.1× its height wide, so the 130px floor made it
+   ~408px in a ~356px card and cut off the end of CRATES. Scale with width. */
+@media (max-width: 760px) {
+  .personal-project-card--crates .lg-stage { min-height: 220px; }
+  .personal-project-card--crates .lg-stage .lg { --h: clamp(64px, 24vw, 130px); }
+}
 .personal-project-card--crates .pp-title { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 /* Run Lab = the smaller, squarer card: same layout, scaled down */
 .personal-project-card--runlab .lg-stage { min-height: 180px; margin-bottom: 1.2rem; }
