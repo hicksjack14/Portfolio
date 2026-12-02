@@ -1,0 +1,236 @@
+/* One field of square dots for the whole page. It starts as the site's wave. Each section names a symbol
+   (data-sym); as it scrolls in, dots lift off the wave and build that symbol inside the section's .st-slot.
+   To add a project: put a picture in assets/dots/ and name it in config.js. Nothing here needs to change. */
+(function () {
+  var $ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+  var reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var phone = function () { return innerWidth <= 820; };
+  var clamp = function (v) { return v < 0 ? 0 : v > 1 ? 1 : v; };
+  var ease = function (t) { return t * t * (3 - 2 * t); };
+
+  var canvas = document.getElementById('dots');
+  var root = document.documentElement;
+  // No WebGL: show each symbol as a plain picture instead (stage.css)
+  function plain() {
+    root.classList.add('no-dots');
+    $('[data-sym]').forEach(function (e) { var sl = e.querySelector('.st-slot'); if (sl) sl.style.backgroundImage = e.dataset.sym.indexOf('word:') ? 'url(' + src4(e.dataset.sym) + ')' : 'none'; });
+  }
+  function src4(id) { return 'assets/dots/' + id + ({ lineup: '.svg', crates: '.svg', basement: '.svg', runlab: '.svg' }[id] || '.png'); }
+  if (!canvas || typeof THREE === 'undefined') { plain(); return; }
+
+  /* ---------- stage ---------- */
+  var N = phone() ? 2600 : 4200;
+  var GX = 40, GY = 60, SEP = 150, DIST = 900, FOV = 60;
+  var scene = new THREE.Scene();
+  var camera = new THREE.PerspectiveCamera(FOV, innerWidth / innerHeight, 1, 10000);
+  camera.position.set(0, 355, 1220);
+  var renderer;
+  try { renderer = new THREE.WebGLRenderer({ canvas: canvas, alpha: true, antialias: false }); } catch (e) { plain(); return; }
+  var W, H, K; // K = world units per css pixel on the symbol plane
+  function size() {
+    var c = renderer.domElement; W = c.clientWidth; H = c.clientHeight;
+    renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); renderer.setSize(W, H, false);
+    camera.aspect = W / H; camera.updateProjectionMatrix();
+    K = 2 * DIST * Math.tan(FOV * Math.PI / 360) / H;
+  }
+  size();
+
+  // Wave grid, then which of its on-screen dots lift off. Every other one stays, so the floor never disappears.
+  var grid = [], src = [], v3 = new THREE.Vector3();
+  camera.updateMatrixWorld();
+  for (var ix = 0; ix < GX; ix++) for (var iy = 0; iy < GY; iy++) {
+    var g = { x: ix * SEP - GX * SEP / 2, z: iy * SEP - GY * SEP / 2, ix: ix, iy: iy };
+    grid.push(g);
+    v3.set(g.x, 0, g.z).project(camera);
+    g.sx = v3.x;
+    if (v3.z < 1 && g.z < 1000 && Math.abs(v3.x) < 1.15 && v3.y > -1.15 && (ix + iy) % 2) src.push(g);
+  }
+  src.sort(function (a, b) { return a.sx - b.sx; });
+  var used = new Set(src), stay = grid.filter(function (g) { return !used.has(g); });
+  var TOTAL = N + stay.length;
+  var F = function (n) { return new Float32Array(TOTAL * n); };
+  var home = F(4), kind = F(3), tA = F(3), tB = F(3), cA = F(3), cB = F(3);
+  var lead = new Set();
+  for (var i = 0; i < TOTAL; i++) {
+    var fly = i < N, o = fly ? src[Math.floor(i / N * src.length)] : stay[i - N];
+    home.set([o.x, o.z, o.ix, o.iy], i * 4);
+    var first = !lead.has(o); lead.add(o);
+    kind.set([fly ? 1 : 0, first ? 1 : 0, Math.random()], i * 3); // can fly, visible in the wave, noise
+  }
+  var geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(F(3), 3));
+  var attr = function (n, a, s) { var b = new THREE.BufferAttribute(a, s); geo.setAttribute(n, b); return b; };
+  attr('home', home, 4); attr('kind', kind, 3);
+  var at = { A: attr('tA', tA, 3), B: attr('tB', tB, 3) }, ac = { A: attr('cA', cA, 3), B: attr('cB', cB, 3) };
+  var u = {
+    time: { value: 0 }, dpr: { value: 1 }, hh: { value: 0 }, amp: { value: 1 }, dim: { value: 1 },
+    wA: { value: 0 }, wB: { value: 0 }, ctrA: { value: new THREE.Vector3() }, ctrB: { value: new THREE.Vector3() },
+    sclA: { value: 1 }, sclB: { value: 1 }, dotA: { value: 4 }, dotB: { value: 4 }, ink: { value: new THREE.Vector3(240 / 255, 237 / 255, 232 / 255) }, mono: { value: 0 },
+    mouse: { value: new THREE.Vector3(0, 0, 0) }, push: { value: new THREE.Vector3(1e5, 1e5, 0) }
+  };
+  var mat = new THREE.ShaderMaterial({
+    transparent: true, depthWrite: false, depthTest: false, uniforms: u,
+    vertexShader: [
+      'uniform float time,dpr,hh,amp,dim,wA,wB,sclA,sclB,dotA,dotB,mono;uniform vec3 ctrA,ctrB,mouse,push,ink;',
+      'attribute vec4 home;attribute vec3 kind,tA,tB,cA,cB;varying vec4 vC;varying float vS,vP;',
+      // each dot has its own start time: a crest that runs along the symbol, plus a little noise
+      'float go(float w,vec3 t){float d=clamp((t.x+.5)*.38+(.5-t.y)*.12+kind.z*.22,0.,.62);return smoothstep(0.,1.,clamp((w*1.62-d),0.,1.));}',
+      'vec3 at(vec3 t,vec3 c,float s){vec3 p=c+vec3(t.xy*s,0.);',
+      '  float r=sin(time*.3+t.x*5.)+sin(time*.22-t.y*4.);p.z+=r*11.;',
+      '  vec2 dm=p.xy-push.xy;float q=exp(-dot(dm,dm)/(push.z*push.z+1.))*step(1.,push.z);p.xy+=normalize(dm+.001)*q*46.;p.z+=q*120.;return p;}',
+      'void main(){',
+      '  float h=(sin((home.z+time)*.3)*50.+sin((home.w+time)*.5)*50.)*amp;',
+      '  vec3 w=vec3(home.x,h,home.y);vec2 rd=w.xz-mouse.xy;w.y+=exp(-dot(rd,rd)/270400.)*110.*mouse.z;',
+      '  float okA=kind.x*step(.001,tA.z),okB=kind.x*step(.001,tB.z);',
+      '  float a=go(wA,tA)*okA,b=go(wB,tB)*okB;float s=a+b;if(s>1.){a/=s;b/=s;s=1.;}',
+      '  vec3 p=w*(1.-s)+at(tA,ctrA,sclA)*a+at(tB,ctrB,sclB)*b;',
+      '  float arc=4.*s*(1.-s);p.y+=arc*(40.+kind.z*90.);p.x+=arc*(kind.z-.5)*160.;',
+      '  vec4 mv=modelViewMatrix*vec4(p,1.);gl_Position=projectionMatrix*mv;',
+      '  float ws=7.*dpr*hh/max(-mv.z,1.);',
+      '  float ss=(dotA*tA.z*a+dotB*tB.z*b)/max(s,.001)*dpr*(900./max(-mv.z,1.));',
+      '  vec3 sc=(cA*a+cB*b)/max(s,.001);ss*=mix(1.,mix(.55,1.,smoothstep(.1,.8,dot(sc,vec3(.3,.59,.11)))),mono);',
+      '  vS=mix(ws,ss,s);vP=ceil(vS)+2.;gl_PointSize=vP;',
+      '  float fade=1.-smoothstep(2200.,5200.,-mv.z);',
+      '  float wa=.45*fade*mix(kind.y,1.,smoothstep(0.,.1,s))*mix(1.,dim,1.-s);',
+      '  vC=vec4(mix(ink,mix(sc,ink,mono),smoothstep(.15,.8,s)),mix(wa,1.,smoothstep(.1,.9,s)));',
+      '}'].join('\n'),
+    fragmentShader: 'varying vec4 vC;varying float vS,vP;void main(){vec2 q=clamp(vS*.5+.5-abs(gl_PointCoord-.5)*vP,0.,1.);gl_FragColor=vec4(vC.rgb,vC.a*q.x*q.y);}'
+  });
+  var pts = new THREE.Points(geo, mat); pts.frustumCulled = false; scene.add(pts);
+
+  /* ---------- symbols: sample any picture or word into N dots on a square lattice ---------- */
+  var lib = {};
+  function sample(cv) {
+    var w = cv.width, h = cv.height, d = cv.getContext('2d').getImageData(0, 0, w, h).data, m = Math.max(w, h);
+    function run(step, keep) {
+      var out = keep ? [] : 0, half = step / 2, n = 4;
+      for (var y = half; y < h; y += step) for (var x = half; x < w; x += step) {
+        var hit = 0, r = 0, gr = 0, bl = 0;
+        for (var j = 0; j < n; j++) for (var q = 0; q < n; q++) {
+          var px = Math.min(w - 1, (x - half + (q + .5) * step / n) | 0), py = Math.min(h - 1, (y - half + (j + .5) * step / n) | 0), o = (py * w + px) * 4;
+          if (d[o + 3] > 150 && d[o] + d[o + 1] + d[o + 2] > 110) { hit++; r += d[o]; gr += d[o + 1]; bl += d[o + 2]; }
+        }
+        if (hit < n * n * .34) continue;
+        if (!keep) { out++; continue; }
+        out.push([(x - w / 2) / m, -(y - h / 2) / m, .55 + .45 * hit / (n * n), r / hit / 255, gr / hit / 255, bl / hit / 255]);
+      }
+      return out;
+    }
+    var lo = 1.5, hi = 80;
+    for (var t = 0; t < 22; t++) { var mid = (lo + hi) / 2; if (run(mid) > N) lo = mid; else hi = mid; }
+    var p = run(hi, true); p.sort(function (a, b) { return a[0] - b[0] || a[1] - b[1]; });
+    return { p: p, step: hi / m, w: w / m, h: h / m };
+  }
+  function fromImg(id, url) {
+    return new Promise(function (res) {
+      var im = new Image(); im.onload = function () {
+        var s = 720 / Math.max(im.width, im.height), cv = document.createElement('canvas');
+        cv.width = Math.round(im.width * s); cv.height = Math.round(im.height * s);
+        cv.getContext('2d', { willReadFrequently: true }).drawImage(im, 0, 0, cv.width, cv.height); lib[id] = sample(cv); res();
+      }; im.onerror = res; im.src = url;
+    });
+  }
+  function fromWord(id) {
+    var lines = id.slice(5).split('|'), cv = document.createElement('canvas'), c = cv.getContext('2d', { willReadFrequently: true });
+    var font = '900 300px "Barlow Condensed"'; c.font = font;
+    var w = Math.max.apply(0, lines.map(function (l) { return c.measureText(l).width + l.length * 10; }));
+    cv.width = w + 8; cv.height = lines.length * 246 + 6; c.font = font; c.fillStyle = '#F0EDE8'; c.textAlign = 'center'; c.textBaseline = 'alphabetic';
+    if ('letterSpacing' in c) c.letterSpacing = '8px';
+    lines.forEach(function (l, i) { c.fillText(l, cv.width / 2 + 4, i * 246 + 216); });
+    lib[id] = sample(cv);
+  }
+  var ids = Array.from(new Set($('[data-sym]').map(function (e) { return e.dataset.sym; })));
+  var ready = document.fonts.load('900 100px "Barlow Condensed"', 'WORK').catch(function () {}).then(function () {
+    return Promise.all(ids.map(function (id) { return id.indexOf('word:') ? fromImg(id, src4(id)) : (fromWord(id), 0); }));
+  });
+
+  /* ---------- two symbol slots, A and B, cross-fading ---------- */
+  var S = { A: { id: null, w: 0, el: null }, B: { id: null, w: 0, el: null } };
+  function load(slot, id, el) {
+    var sy = lib[id], n = sy.p.length, t = at[slot].array, c = ac[slot].array; t.fill(0); c.fill(0);
+    for (var i = 0; i < N; i++) {
+      // spread n points evenly over N dots; leftovers stay part of the wave
+      var j = Math.floor(i * n / N); if (i && j === Math.floor((i - 1) * n / N)) continue;
+      var p = sy.p[j]; t[i * 3] = p[0]; t[i * 3 + 1] = p[1]; t[i * 3 + 2] = p[2]; c[i * 3] = p[3]; c[i * 3 + 1] = p[4]; c[i * 3 + 2] = p[5];
+    }
+    at[slot].needsUpdate = ac[slot].needsUpdate = true; S[slot].id = id; S[slot].el = el; S[slot].w = 0;
+  }
+
+  /* ---------- scroll → which symbol, how formed ---------- */
+  var pieces = $('.st-piece,.st-word').map(function (e) { return { el: e, slot: e.querySelector('.st-slot'), id: e.dataset.sym }; });
+  var resume = document.getElementById('resume'), rows = $('.st-row'), rSlot = resume.querySelector('.st-slot'), fades = $('.st-rows > *');
+  function want() {
+    var best = null, vh = innerHeight;
+    pieces.forEach(function (p) {
+      var r = p.el.getBoundingClientRect(); if (r.bottom < 0 || r.top > vh) return;
+      var inn = clamp((vh * .8 - r.top) / (vh * .95)), out = clamp((r.bottom - vh * .3) / (vh * .62));
+      var f = Math.min(inn, out); if (!best || f > best.f) best = { id: p.id, el: p.slot, f: f };
+    });
+    var rr = resume.getBoundingClientRect(), on = null;
+    if (rr.top < vh * .7 && rr.bottom > vh * .3) {
+      var line = vh * (phone() ? .62 : .5), bd = 1e9;
+      rows.forEach(function (w) { var b = w.getBoundingClientRect(), d = Math.abs((b.top + b.bottom) / 2 - line); if (d < bd) { bd = d; on = w; } });
+      var f = Math.min(clamp((vh * .7 - rr.top) / (vh * .4)), clamp((rr.bottom - vh * .55) / (vh * .3)));
+      if (f > .02 && (!best || f > best.f)) best = { id: on.dataset.sym, el: rSlot, f: f }; else on = null;
+    }
+    rows.forEach(function (w) { w.classList.toggle('on', w === on); });
+    // phone: the logo sits above the list, so lines fade out before they reach it
+    if (phone()) fades.forEach(function (w) { w.style.opacity = clamp((w.getBoundingClientRect().top - vh * .36) / (vh * .09)) * (w.classList.contains('st-row') && w !== on ? .6 : 1); });
+    else if (fades[0].style.opacity) fades.forEach(function (w) { w.style.opacity = ''; });
+    return best && lib[best.id] ? best : null;
+  }
+  function place(slot, uc, us, ud) {
+    var o = S[slot]; if (!o.el) return; var r = o.el.getBoundingClientRect(), sy = lib[o.id];
+    var px = Math.min(r.width / sy.w, r.height / sy.h);
+    uc.value.set((r.left + r.width / 2 - W / 2) * K, camera.position.y - (r.top + r.height / 2 - H / 2) * K, camera.position.z - DIST);
+    us.value = px * K; ud.value = Math.max(1.5, sy.step * px * .84);
+  }
+
+  /* ---------- pointer ---------- */
+  var ray = new THREE.Raycaster(), floor = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), nd = new THREE.Vector2(), hit = new THREE.Vector3(), on = 0, pt = null;
+  if (matchMedia('(hover:hover)').matches && !reduced) {
+    addEventListener('mousemove', function (e) {
+      pt = e; nd.set(e.clientX / W * 2 - 1, -(e.clientY / H) * 2 + 1); ray.setFromCamera(nd, camera);
+      if (ray.ray.intersectPlane(floor, hit)) { u.mouse.value.x += (hit.x - u.mouse.value.x) * .5; u.mouse.value.y += (hit.z - u.mouse.value.y) * .5; on = 1; }
+    });
+    document.addEventListener('mouseleave', function () { on = 0; pt = null; });
+  }
+
+  var last = 0, raf = null;
+  function frame(now) {
+    raf = requestAnimationFrame(frame);
+    var dt = Math.min(50, now - last || 16) / 16.67; last = now;
+    if (document.body.style.overflow === 'hidden') return; // a detail page covers everything
+    var ti = u.ink.value, tk = Math.min(1, .08 * dt);
+    ti.x += (tone.to[0] - ti.x) * tk; ti.y += (tone.to[1] - ti.y) * tk; ti.z += (tone.to[2] - ti.z) * tk;
+    u.mono.value += (tone.mono - u.mono.value) * tk;
+    var b = want(), k = reduced ? 1 : 1 - Math.pow(1 - .085, dt);
+    if (b) {
+      var s = S.A.id === b.id && S.A.el === b.el ? 'A' : S.B.id === b.id && S.B.el === b.el ? 'B' : null;
+      if (!s) { var c = S.A.w <= S.B.w ? 'A' : 'B'; if (S[c].w < .04 || reduced) { load(c, b.id, b.el); s = c; } }
+      ['A', 'B'].forEach(function (n) { var g = n === s ? ease(b.f) : 0; S[n].w += (g - S[n].w) * (n === s ? k : Math.min(1, k * 1.35)); });
+    } else { S.A.w += -S.A.w * k; S.B.w += -S.B.w * k; }
+    place('A', u.ctrA, u.sclA, u.dotA); place('B', u.ctrB, u.sclB, u.dotB);
+    u.wA.value = S.A.w; u.wB.value = S.B.w;
+    var m = Math.max(S.A.w, S.B.w); u.dim.value = 1 - .3 * m;
+    var bt = window._beat; u.amp.value = 1 + (bt && !reduced ? .55 * bt.swell + .25 * bt.level : 0); // the wave swells with the song
+    u.dpr.value = renderer.getPixelRatio(); u.hh.value = H / 2;
+    if (!reduced) u.time.value += .1 * dt;
+    u.mouse.value.z += (on - u.mouse.value.z) * .06;
+    if (pt) u.push.value.set((pt.clientX - W / 2) * K, camera.position.y - (pt.clientY - H / 2) * K, 95); else u.push.value.z = 0;
+    renderer.render(scene, camera);
+  }
+  function start() { if (raf === null) { last = performance.now(); raf = requestAnimationFrame(frame); } }
+  function stop() { cancelAnimationFrame(raf); raf = null; }
+  document.addEventListener('visibilitychange', function () { document.hidden ? stop() : start(); });
+  addEventListener('resize', size);
+  ready.then(function () { document.documentElement.dataset.dots = 'ready'; });
+  start();
+
+  // Songs recolor the site (script.js calls this): the wave and the symbols take the song's text color.
+  var tone = { to: [240 / 255, 237 / 255, 232 / 255], mono: 0 };
+  window._setDotColor = function (hex) {
+    var n = parseInt((hex || '#F0EDE8').slice(1), 16);
+    tone.to = [(n >> 16 & 255) / 255, (n >> 8 & 255) / 255, (n & 255) / 255]; tone.mono = hex ? 1 : 0;
+  };
+})();

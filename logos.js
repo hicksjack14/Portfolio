@@ -120,42 +120,13 @@
     host.appendChild(box); arm(box, opts); return box;
   }
 
-  /* ---------- Logo reel ---------- */
-  function openByTitle(title) {
-    var rows = document.querySelectorAll('.project-item');
-    for (var i = 0; i < rows.length; i++) { var t = rows[i].querySelector('.title'); if (t && t.textContent.trim() === title) { rows[i].click(); return true; } }
-    return false;
-  }
-  function reel() {
-    var host = document.getElementById('logoReel'); if (!host || !cfg.projects) return;
-    var items = [];
-    cfg.projects.forEach(function (p) { items.push({ name: p.title, img: p.logo || p.image, open: p.title, role: p.roleShort || p.role }); });
-    items.push({ name: 'CRATES', img: 'assets/crates/mark.svg', click: function () { var c = document.getElementById('cratesCard'); if (c) c.click(); }, role: 'BUILT IT' });
-    items.push({ name: 'RUN LAB', img: 'assets/runlab/icon.svg', href: 'https://hicksjack14.github.io/run-lab/', role: 'BUILT IT' });
-    var track = h('div', 'lgr-track');
-    function chip(it) {
-      var el = it.href ? h('a', 'lgr-item') : h('button', 'lgr-item');
-      if (it.href) { el.href = it.href; el.target = '_blank'; el.rel = 'noopener noreferrer'; } else el.type = 'button';
-      var im = h('span', 'lgr-chip'); var i = document.createElement('img'); i.src = it.img; i.alt = ''; i.loading = 'lazy'; im.appendChild(i);
-      var tx = h('span', 'lgr-tx'); tx.appendChild(h('b', null, it.name)); tx.appendChild(h('i', null, it.role));
-      el.appendChild(im); el.appendChild(tx);
-      el.addEventListener('click', function () { if (it.click) it.click(); else if (it.open) openByTitle(it.open); });
-      return el;
-    }
-    var set = h('div', 'lgr-set'); items.forEach(function (it) { set.appendChild(chip(it)); });
-    var dup = h('div', 'lgr-set'); dup.setAttribute('aria-hidden', 'true');
-    items.forEach(function (it) { var c = chip(it); c.tabIndex = -1; dup.appendChild(c); });
-    track.appendChild(set); track.appendChild(dup); host.appendChild(track);
-  }
-
   function init() {
     document.querySelectorAll('[data-logo]').forEach(function (slot) {
-      var k = slot.getAttribute('data-logo'), card = slot.closest('.personal-project-card');
+      var k = slot.getAttribute('data-logo'), card = slot.parentElement;
       var o = { hover: card };
       if (slot.getAttribute('data-stage')) slot.classList.add('lg-stage--on');
       if (k === 'runlab') runlab(slot, o); else if (k === 'crates') crates(slot, o); else if (k === 'lineup') lineup(slot, o);
     });
-    reel();
   }
   window.Logos = { lineup: lineup, runlab: runlab, crates: crates };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();

@@ -314,24 +314,60 @@ const SITE_CONFIG = {
   ]
 };
 
-// ── Numbers strip + Now section (redesign.js) ───────────────
-SITE_CONFIG.numbers = [
-  { value: 950,  suffix: "K+", label: "ENGAGEMENTS",       detail: "University Union, first two months as director" },
-  { value: 5.6,  prefix: "+", suffix: "%", decimals: 1, label: "FOLLOWER GROWTH", detail: "12.6K to 13.3K in the same two months" },
-  { value: 1500, prefix: "+", label: "MONTHLY LISTENERS",  detail: "Isabella Allon, signed through M&H Inc." },
-  { text: "TD",     label: "LOUD AND CLEAR",   detail: "Technical Director and music journalist, Orange Television Network" },
-  { text: "ON AIR", label: "UNCROWNED",        detail: "Ariel Helwani Show, Summer 2026" }
-];
-
-// Update each month or so. "open" matches a work-table title; "href" is an outside link.
-SITE_CONFIG.now = {
-  label: "NOW, FALL 2026",
-  items: [
-    { title: "UNIVERSITY UNION", tag: "DIRECTOR OF SOCIAL MEDIA", text: "Running social for the 2026-27 board. First two months: +5.6% followers, 950K engagements.", open: "UNIVERSITY UNION" },
-    { title: "LOUD AND CLEAR",   tag: "TD / MUSIC JOURNALIST",   text: "Cutting the live show, booking talent, interviewing the artists on camera, and aiming for the EP chair next semester.", open: "LOUD AND CLEAR" },
-    { title: "LINEUP",           tag: "CO-CREATOR & PROJECT LEAD", text: "Building a recruiting network for rugby, from early development to college and pro. It started as an AI film-analysis tool for rugby.", open: "LINEUP" },
-    { title: "CRATES",           tag: "LIVE",                     text: "Letterboxd for music, in the hands of real users.", href: "https://crates-chi.vercel.app" },
-    { title: "RUN LAB",          tag: "TRAINING",                 text: "Half marathon on October 18, training inside the app I built for it.", href: "https://hicksjack14.github.io/run-lab/" }
+// ── The page: what the dots build, in order (stage.js draws these, dots.js animates them) ──
+// sym: a picture in assets/dots/ (or "word:ONE|TWO" for lettering). short: a shorter stop on the scroll.
+// demo.full opens the full-screen player; demo.href opens a link. story: opens the detail page for that project.
+SITE_CONFIG.stage = {
+  work: [
+    { sym: "otn", title: "Loud and Clear", role: "Technical Director and music journalist",
+      text: "A live music show on Orange Television Network. I started on camera. Now I cut the live show, book the talent, and interview the artists.",
+      demo: { img: "lac.jpg", alt: "The Loud and Clear crew on the stage", href: "https://www.youtube.com/channel/UCrqsGFd3t6BhNosyUm_HU2Q", label: "Watch on YouTube" },
+      story: "LOUD AND CLEAR", storyLabel: "The full story" },
+    { sym: "uu", title: "University Union", role: "Director of Social Media",
+      text: "One of the biggest student-run entertainment organizations in the country. I lead its social team, and I still go out and shoot.",
+      demo: { img: "uu.jpg", mini: "uu-mini.mp4", full: "uu-full.mp4", label: "Watch the reel", tall: true },
+      story: "UNIVERSITY UNION", storyLabel: "See the growth" },
+    { sym: "crown", title: "Uncrowned", role: "Production intern, summer 2026",
+      text: "A summer in New York on the Ariel Helwani Show: assets, courtesies, camera work, and weekly air time on Boys in the Back.",
+      demo: { img: "unc.jpg", mini: "unc-mini.mp4", full: "unc-full.mp4", label: "Watch the clip" },
+      story: "UNCROWNED", storyLabel: "The full story" },
+    { sym: "espys", title: "The ESPYs", role: "Talent escort, July 2026", short: true,
+      text: "One live night in New York, getting talent where they needed to be on ESPN's awards show.",
+      story: "THE ESPYS", storyLabel: "The full story" },
+    { sym: "mh", title: "M&H Inc.", role: "Talent representative", short: true,
+      text: "A student-run agency I co-founded with Nehru Madan. We rep Isabella Allon, Otto Awards Song of the Year winner.",
+      demo: { img: "mh.jpg", alt: "Jack Hicks and Nehru Madan at UTA in New York", href: "assets/work/mh-inc/uta-pitch-deck.pdf", label: "See the pitch deck" },
+      story: "M&H INC.", storyLabel: "The full story" },
+    { sym: "dorm", title: "dormTALK", keepCase: true, role: "Co-producer", short: true,
+      text: "A podcast filmed in a south campus apartment, plus tinyDORM, our stage for Syracuse student musicians.",
+      demo: { img: "dorm.jpg", alt: "Filming dormTALK in the apartment", href: "https://www.youtube.com/@dormtalk5755", label: "Watch on YouTube" },
+      story: "dormTALK PODCAST", storyLabel: "The full story" }
+  ],
+  personal: [
+    { sym: "lineup", title: "Lineup", role: "Co-creator and project lead",
+      text: "A recruiting network for rugby. Players build a real profile, and coaches actually find them.",
+      demo: { img: "lineup.jpg", mini: "lineup-mini.mp4", full: "../work/lineup/media/lineup-showcase.mp4", label: "Watch the film" },
+      story: "LINEUP", storyLabel: "The case study" },
+    { sym: "crates", title: "Crates", role: "Letterboxd for music",
+      text: "Rate albums, build crates, and see what your friends are spinning. Live, with real users.",
+      demo: { img: "crates.jpg", mini: "crates-mini.mp4", href: "https://crates-chi.vercel.app", label: "Open the app" },
+      story: "crates", storyLabel: "How I built it" },
+    { sym: "basement", title: "The Basement", role: "3D room you can walk around",
+      text: "My own hangout, rebuilt in code. Pull a book off the shelf, put a record on, or play my games on the arcade machine.",
+      demo: { img: "basement.jpg", mini: "basement-mini.mp4", full: "basement-full.mp4", label: "Watch the tour" } },
+    { sym: "trackz", title: "Trackz", role: "Browser game", short: true,
+      text: "Pick a song and run it. Every obstacle lands on the beat, across five pixel-art worlds.",
+      demo: { img: "trackz.jpg", mini: "trackz-mini.mp4", href: "game/index.html", label: "Play the game" } },
+    { sym: "runlab", title: "Run Lab", role: "Training app", short: true,
+      text: "Pulls every run from Strava, works out my paces, plans toward a race, and lines each run up with what I was listening to.",
+      demo: { img: "runlab.jpg", alt: "Run Lab's race-time calculator", href: "https://hicksjack14.github.io/run-lab/", label: "Open the app" } },
+    { sym: "dig", title: "The Daily Dig", role: "Music show, @dubstamper", short: true,
+      text: "One song a day: what it means, how it was made, and why it matters.",
+      demo: { img: "dig.jpg", mini: "dig-mini.mp4", href: "https://www.instagram.com/dubstamper/", label: "Watch on Instagram" },
+      story: "dig", storyLabel: "About the show" },
+    { sym: "word:WHAT|IF?", title: "What if", role: "Animated series", short: true,
+      text: "Each short takes one question and follows it to the end, animated in Three.js and Remotion.",
+      demo: { img: "whatif.jpg", mini: "whatif-mini.mp4", href: "https://www.instagram.com/what.if.sim.u.lator/", label: "Watch it", tall: true } }
   ]
 };
 

@@ -16,111 +16,11 @@
       .replace(/'/g, '&#39;');
   }
 
-  // ── DOM REFS ─────────────────────────────────────────────
-  const projectListEl = document.getElementById('projectList');
-  const portfolioEl   = document.getElementById('portfolioContainer');
-  const bgImageEl     = document.getElementById('backgroundImage');
-  const locationEl    = document.getElementById('locationDisplay');
-  const footerLocEl   = document.getElementById('footerLocation');
-  const timeEl        = document.getElementById('currentTime');
-  const socialRowEl   = document.getElementById('socialRow');
-
-  // ── STATE ────────────────────────────────────────────────
-  let projectRefs    = [];
-  let activeIndex    = -1;
-  let idleTimeline   = null;
-  let idleTimeout    = null;
-  let isHovering     = false;
-  let panelOpen      = false;
-  let currentPanel   = null;
-
-  const SCRAMBLE_CHARS    = 'QWERTYUIOP@#$&1234567890';
-  const SCRAMBLE_DURATION = 700;
-
-  // ── 1. RENDER PROJECT LIST ───────────────────────────────
-  function renderProjects() {
-    if (!projectListEl || !SITE_CONFIG.projects) return;
-
-    SITE_CONFIG.projects.forEach(function (project, index) {
-      var li = document.createElement('li');
-      li.className = 'project-item';
-      li.setAttribute('data-index', index);
-      li.setAttribute('data-image', project.image || '');
-      li.setAttribute('role', 'listitem');
-      li.setAttribute('tabindex', '0');
-
-      var logoChipHTML = project.logo
-        ? '<span class="project-logo-chip" aria-hidden="true"><img class="project-logo-img" src="' + escapeHTML(project.logo) + '" alt="" loading="lazy" /><span class="project-logo-holo"></span></span>'
-        : '<span class="project-logo-chip project-logo-chip--fallback" aria-hidden="true"><span class="project-logo-mono">' + escapeHTML((project.title || '').split(' ')[0]) + '</span><span class="project-logo-holo"></span></span>';
-
-      li.innerHTML =
-        logoChipHTML +
-        '<span class="project-data title">'  + project.title  + '</span>' +
-        '<span class="project-data role">'   + (project.roleShort || project.role) + '</span>' +
-        '<span class="project-data type">'   + project.type   + '</span>' +
-        (project.comingSoon
-          ? '<button class="project-open-btn project-open-btn--soon" tabindex="-1"><span class="project-open-label">COMING SOON</span></button>'
-          : '<button class="project-open-btn" tabindex="-1"><span class="project-open-label">OPEN</span><span class="project-open-arrow">→</span></button>') +
-        '<span class="project-data year">'   + project.year   + '</span>';
-
-      li.addEventListener('mouseenter', function () {
-        if (!panelOpen) handleRowEnter(index, li);
-      });
-
-      li.addEventListener('click', function () {
-        openPanel(index);
-      });
-
-      li.addEventListener('keydown', function (e) {
-        if (e.key === 'Enter' || e.key === ' ') {
-          e.preventDefault();
-          openPanel(index);
-        }
-      });
-
-      projectListEl.appendChild(li);
-      projectRefs.push(li);
-    });
-
-    if (portfolioEl) {
-      portfolioEl.addEventListener('mouseleave', function () {
-        if (!panelOpen) handleContainerLeave();
-      });
-    }
-  }
-
-  // ── 2. TIME DISPLAY ──────────────────────────────────────
-  function updateTime() {
-    if (!timeEl || !SITE_CONFIG.timeZone) return;
-
-    var now = new Date();
-    var formatter = new Intl.DateTimeFormat('en-US', {
-      timeZone: SITE_CONFIG.timeZone,
-      hour:     'numeric',
-      minute:   '2-digit',
-      hour12:   true
-    });
-
-    var parts     = formatter.formatToParts(now);
-    var hour      = '';
-    var minute    = '';
-    var dayPeriod = '';
-
-    parts.forEach(function (part) {
-      if (part.type === 'hour')      hour      = part.value;
-      if (part.type === 'minute')    minute    = part.value;
-      if (part.type === 'dayPeriod') dayPeriod = part.value;
-    });
-
-    if (timeEl) timeEl.textContent = hour + ':' + minute + ' ' + dayPeriod;
-  }
-
-  // ── 3. LOCATION ───────────────────────────────────────────
-  function renderLocation() {
-    var loc = SITE_CONFIG.location || '';
-    if (locationEl)  locationEl.textContent  = loc;
-    if (footerLocEl) footerLocEl.textContent = loc;
-  }
+  // ── DOM REFS + STATE ─────────────────────────────────────
+  const socialRowEl = document.getElementById('socialRow');
+  let panelOpen    = false;
+  let currentPanel = null;
+  let panelOpener  = null;   // the button that opened a panel, so focus goes back to it
 
   // ── 4. SOCIAL ICONS ───────────────────────────────────────
   var SOCIAL_ICONS = {
@@ -188,172 +88,6 @@
     });
   }
 
-  // ── 6. BACKGROUND IMAGE + CORNER LOGO ────────────────────
-  var logoEl = document.getElementById('projectLogo');
-
-  function showBackground(imageUrl, logoUrl) {
-    if (!bgImageEl) return;
-    if (imageUrl) bgImageEl.style.backgroundImage = 'url("' + imageUrl + '")';
-    bgImageEl.classList.add('visible');
-
-    if (logoEl) {
-      if (logoUrl) {
-        logoEl.style.backgroundImage = 'url("' + logoUrl + '")';
-        logoEl.classList.add('visible');
-      } else {
-        logoEl.classList.remove('visible');
-      }
-    }
-  }
-
-  function hideBackground() {
-    if (!bgImageEl) return;
-    bgImageEl.classList.remove('visible');
-    if (logoEl) logoEl.classList.remove('visible');
-  }
-
-  // ── 7. ROW ACTIVE STATE ───────────────────────────────────
-  function activateRow(index) {
-    projectRefs.forEach(function (el, i) {
-      el.classList.toggle('active', i === index);
-      el.classList.remove('idle-dim');
-    });
-  }
-
-  function deactivateAll() {
-    projectRefs.forEach(function (el) {
-      el.classList.remove('active', 'idle-dim');
-    });
-  }
-
-  // ── 8. SCRAMBLE TEXT ──────────────────────────────────────
-  function scrambleSpan(span) {
-    if (!span) return;
-
-    var original = span.getAttribute('data-original');
-    if (!original) {
-      original = span.textContent;
-      span.setAttribute('data-original', original);
-    }
-
-    if (span._scramble) {
-      clearInterval(span._scramble);
-      span._scramble = null;
-    }
-
-    var len          = original.length;
-    var revealed     = 0;
-    var elapsed      = 0;
-    var intervalMs   = 30;
-    var totalSteps   = Math.ceil(SCRAMBLE_DURATION / intervalMs);
-    var revealPerStep = len / totalSteps;
-
-    span._scramble = setInterval(function () {
-      elapsed++;
-      revealed = Math.min(Math.floor(elapsed * revealPerStep), len);
-
-      var result = '';
-      for (var i = 0; i < len; i++) {
-        if (i < revealed) {
-          result += original[i];
-        } else {
-          result += original[i] === ' '
-            ? ' '
-            : SCRAMBLE_CHARS[Math.floor(Math.random() * SCRAMBLE_CHARS.length)];
-        }
-      }
-      span.textContent = result;
-
-      if (revealed >= len) {
-        clearInterval(span._scramble);
-        span._scramble = null;
-        span.textContent = original;
-      }
-    }, intervalMs);
-  }
-
-  function scrambleRow(li) {
-    li.querySelectorAll('.project-data').forEach(scrambleSpan);
-  }
-
-  function stopScrambleRow(li) {
-    li.querySelectorAll('.project-data').forEach(function (span) {
-      if (span._scramble) { clearInterval(span._scramble); span._scramble = null; }
-      var original = span.getAttribute('data-original');
-      if (original) span.textContent = original;
-    });
-  }
-
-  function stopAllScrambles() {
-    projectRefs.forEach(stopScrambleRow);
-  }
-
-  // ── 9. HOVER ─────────────────────────────────────────────
-  function handleRowEnter(index, li) {
-    isHovering = true;
-    stopIdleAnimation();
-    clearTimeout(idleTimeout);
-    activateRow(index);
-    scrambleRow(li);
-    activeIndex = index;
-  }
-
-  function handleContainerLeave() {
-    isHovering = false;
-    deactivateAll();
-    stopAllScrambles();
-    activeIndex = -1;
-    clearTimeout(idleTimeout);
-    idleTimeout = setTimeout(startIdleAnimation, 4000);
-  }
-
-  // ── 10. IDLE ANIMATION ────────────────────────────────────
-  function startIdleAnimation() {
-    if (isHovering || projectRefs.length === 0) return;
-    if (typeof gsap === 'undefined') return;
-    stopIdleAnimation();
-
-    idleTimeline = gsap.timeline({ repeat: -1, yoyo: true });
-
-    projectRefs.forEach(function (el, i) {
-      idleTimeline.to(el, {
-        opacity: 0.08,
-        duration: 1.2,
-        ease: 'power1.inOut',
-        delay: i * 0.18
-      }, i * 0.18);
-    });
-
-    idleTimeline.to(projectRefs, {
-      opacity: 1,
-      duration: 1.2,
-      ease: 'power1.inOut',
-      stagger: 0.1
-    }, projectRefs.length * 0.18 + 0.6);
-  }
-
-  function stopIdleAnimation() {
-    if (idleTimeline) { idleTimeline.kill(); idleTimeline = null; }
-    if (typeof gsap !== 'undefined') {
-      gsap.set(projectRefs, { opacity: 1 });
-    } else {
-      projectRefs.forEach(function (el) { el.style.opacity = ''; });
-    }
-  }
-
-  // ── 11. PROFILE PHOTO ─────────────────────────────────────
-  function checkProfilePhoto() {
-    var photoEl = document.getElementById('profilePhoto');
-    if (!photoEl) return;
-
-    var testImg = new Image();
-    testImg.onload = function () {
-      photoEl.style.backgroundImage = "url('assets/profile/profile-photo.webp')";
-      photoEl.classList.add('has-image');
-    };
-    testImg.src = 'assets/profile/profile-photo.webp';
-  }
-
   // ── 14. PROJECT PANEL ─────────────────────────────────────
   function buildPanel(project) {
     var detail = project.detail || {};
@@ -389,7 +123,7 @@
         '<button class="panel-back-btn" id="panelBackBtn">' +
           '<span class="panel-back-arrow">←</span> Back' +
         '</button>' +
-        '<span class="panel-topbar-title">Jack Hicks — ' + project.title + '</span>' +
+        '<span class="panel-topbar-title">' + project.title + '</span>' +
         '<span style="width:60px"></span>' +
       '</div>' +
 
@@ -543,11 +277,6 @@
     var project = SITE_CONFIG.projects[index];
     if (!project) return;
 
-    stopIdleAnimation();
-    clearTimeout(idleTimeout);
-    hideBackground();
-    deactivateAll();
-    stopAllScrambles();
 
     // Remove existing panel if any
     if (currentPanel) {
@@ -622,8 +351,22 @@
 
     panelOpen = false;
     document.body.style.overflow = '';
-    idleTimeout = setTimeout(startIdleAnimation, 4000);
+    if (panelOpener) { panelOpener.focus({ preventScroll: true }); panelOpener = null; }
   }
+
+  // Opens a detail page by project title, or the Crates / Daily Dig page. Called by stage.js.
+  window.openStory = function (key, opener) {
+    if (key === 'crates') openCratesPanel();
+    else if (key === 'dig') openDubstamperPanel();
+    else {
+      var i = SITE_CONFIG.projects.findIndex(function (p) { return p.title === key; });
+      if (i < 0) return;
+      openPanel(i);
+    }
+    panelOpener = opener || null;
+    var back = currentPanel && currentPanel.querySelector('.panel-back-btn');
+    if (back) back.focus({ preventScroll: true });
+  };
 
   // Escape key closes panel
   document.addEventListener('keydown', function (e) {
@@ -654,16 +397,16 @@
         '<button class="panel-back-btn" id="dubPanelBackBtn">' +
           '<span class="panel-back-arrow">←</span> Back' +
         '</button>' +
-        '<span class="panel-topbar-title">Jack Hicks — Dubstamper</span>' +
+        '<span class="panel-topbar-title">The Daily Dig</span>' +
         '<span style="width:60px"></span>' +
       '</div>';
 
     var missionHTML =
       '<div class="ds-mission">' +
         '<div class="ds-mission-left">' +
-          '<div class="ds-eyebrow">@DUBSTAMPER</div>' +
+          '<div class="ds-eyebrow">THE DAILY DIG</div>' +
           '<h2 class="ds-headline">The stamp.</h2>' +
-          '<p class="ds-body">Most people scroll past great music without ever knowing the story behind it. Dubstamper exists to change that. One song, one story, every day. Real history, real context, no filler.</p>' +
+          '<p class="ds-body">Most people scroll past great music without ever knowing the story behind it. The Daily Dig exists to change that. One song, one story, every day. Real history, real context, no filler.</p>' +
           '<p class="ds-body">The bigger goal: prove that AI does not have to mean low-effort content. Every video is built using Remotion and Claude. I create the creative vision, Claude goes out and achieves it. Each video is a marker for how good AI video creation is getting. Every single one is better than the last.</p>' +
           '<p class="ds-body">Replacing brainrot with something worth your time. That is the mission.</p>' +
           '<div class="ds-tech-row">' +
@@ -675,7 +418,7 @@
         '</div>' +
         '<div class="ds-mission-right">' +
           '<video class="ds-logo" autoplay loop muted playsinline>' +
-            '<source src="assets/dubstamper-logo.webm" type="video/webm">' +
+            '<source src="assets/dubstamper-logo.mp4" type="video/mp4"><source src="assets/dubstamper-logo.webm" type="video/webm">' +
           '</video>' +
         '</div>' +
       '</div>';
@@ -691,9 +434,9 @@
         '<div class="panel-label">Suggest a Song</div>' +
         '<p class="ds-suggest-sub">Got a song with a story worth telling? Drop it here.</p>' +
         '<form class="ds-form" action="https://formsubmit.co/hicksjack14@gmail.com" method="POST" target="_blank">' +
-          '<input type="hidden" name="_subject" value="Dubstamper Song Suggestion" />' +
+          '<input type="hidden" name="_subject" value="Daily Dig Song Suggestion" />' +
           '<input type="hidden" name="_captcha" value="false" />' +
-          '<input class="ds-input" type="text" name="suggestion" placeholder="Artist — Song Title" required />' +
+          '<input class="ds-input" type="text" name="suggestion" placeholder="Artist, song title" required />' +
           '<button class="ds-submit" type="submit">SEND IT</button>' +
         '</form>' +
       '</div>';
@@ -709,8 +452,6 @@
   }
 
   function openDubstamperPanel() {
-    stopIdleAnimation();
-    clearTimeout(idleTimeout);
     if (currentPanel) { currentPanel.remove(); currentPanel = null; }
 
     var panel = buildDubstamperPanel();
@@ -756,21 +497,6 @@
         }
       })
       .catch(function () {});
-  }
-
-  function initCratesCardStrip() {
-    var strip = document.getElementById('cratesCardStrip');
-    var cfg = SITE_CONFIG.crates;
-    if (!strip || !cfg) return;
-    cfg.covers.slice(0, 5).forEach(function (q) {
-      var tile = document.createElement('div');
-      tile.className = 'pp-img pp-cover-tile';
-      strip.appendChild(tile);
-      fetchAlbumArt(q, 300, function (url) {
-        tile.style.backgroundImage = "url('" + url + "')";
-        tile.classList.add('is-loaded');
-      });
-    });
   }
 
   function buildCratesPanel() {
@@ -858,10 +584,7 @@
     return panel;
   }
 
-  function openCratesPanel(e) {
-    if (e && e.target.closest && e.target.closest('a')) return; // let the "Open Crates" link work normally
-    stopIdleAnimation();
-    clearTimeout(idleTimeout);
+  function openCratesPanel() {
     if (currentPanel) { currentPanel.remove(); currentPanel = null; }
 
     var panel = buildCratesPanel();
@@ -968,285 +691,6 @@
     }, 1000);
   }
 
-  // ── 14. DOTTED WAVE SURFACE (Three.js) ───────────────────
-  function initDottedSurface() {
-    if (typeof THREE === 'undefined') return;
-    var container = document.getElementById('landingCanvas');
-    if (!container) return;
-
-    var SEPARATION = 150;
-    var AMOUNTX    = 40;
-    var AMOUNTY    = 60;
-
-    var scene  = new THREE.Scene();
-    var camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 1, 10000);
-    camera.position.set(0, 355, 1220);
-
-    var renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-    renderer.setSize(window.innerWidth, window.innerHeight);
-    renderer.setClearColor(0x000000, 0);
-    container.appendChild(renderer.domElement);
-
-    var positions = [];
-    var colors    = [];
-
-    for (var ix = 0; ix < AMOUNTX; ix++) {
-      for (var iy = 0; iy < AMOUNTY; iy++) {
-        positions.push(
-          ix * SEPARATION - (AMOUNTX * SEPARATION) / 2,
-          0,
-          iy * SEPARATION - (AMOUNTY * SEPARATION) / 2
-        );
-        // Warm cream: #F0EDE8
-        colors.push(240 / 255, 237 / 255, 232 / 255);
-      }
-    }
-
-    var geometry = new THREE.BufferGeometry();
-    geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
-    geometry.setAttribute('color',    new THREE.Float32BufferAttribute(colors, 3));
-
-    // Same square dots as PointsMaterial, but dots fade out toward the horizon
-    // (fog that works on any song background, since it fades alpha, not color).
-    var material = new THREE.ShaderMaterial({
-      transparent: true,
-      depthWrite: false,
-      uniforms: {
-        size:    { value: 7 * renderer.getPixelRatio() },
-        scale:   { value: window.innerHeight / 2 },
-        opacity: { value: 0.45 },
-        fadeNear: { value: 2200 },
-        fadeFar:  { value: 5200 }
-      },
-      vertexShader: [
-        'uniform float size; uniform float scale; uniform float fadeNear; uniform float fadeFar;',
-        'attribute vec3 color; varying vec3 vColor; varying float vFade;',
-        'void main() {',
-        '  vec4 mv = modelViewMatrix * vec4(position, 1.0);',
-        '  vColor = color;',
-        '  vFade = 1.0 - smoothstep(fadeNear, fadeFar, -mv.z);',
-        '  gl_PointSize = size * (scale / -mv.z);',
-        '  gl_Position = projectionMatrix * mv;',
-        '}'
-      ].join('\n'),
-      fragmentShader: [
-        'uniform float opacity; varying vec3 vColor; varying float vFade;',
-        'void main() { gl_FragColor = vec4(vColor, opacity * vFade); }'
-      ].join('\n')
-    });
-
-    var points = new THREE.Points(geometry, material);
-    scene.add(points);
-
-    // Cursor ripple: the mouse is projected onto the wave's floor, and dots
-    // near that spot swell upward. It eases in and out so it never snaps.
-    var reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    var raycaster = new THREE.Raycaster();
-    var floor     = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
-    var mouseNDC  = new THREE.Vector2();
-    var hit       = new THREE.Vector3();
-    var ripple    = { x: 0, z: 0, strength: 0, target: 0 };
-    var RIPPLE_RADIUS = 520, RIPPLE_HEIGHT = 110;
-
-    window.addEventListener('mousemove', function (e) {
-      mouseNDC.set((e.clientX / window.innerWidth) * 2 - 1, -(e.clientY / window.innerHeight) * 2 + 1);
-      raycaster.setFromCamera(mouseNDC, camera);
-      if (raycaster.ray.intersectPlane(floor, hit)) {
-        ripple.x += (hit.x - ripple.x) * 0.5;
-        ripple.z += (hit.z - ripple.z) * 0.5;
-        ripple.target = 1;
-      }
-    });
-    document.addEventListener('mouseleave', function () { ripple.target = 0; });
-
-    var count = 0;
-    var rafId = null;
-    // Camera height and wave strength ease toward a per-section target (set by redesign.js).
-    var wave = window._wave = { y: 355, amp: 1, ty: 355, tamp: 1 };
-
-    function frame() {
-      rafId = requestAnimationFrame(frame);
-      wave.y   += (wave.ty   - wave.y)   * 0.04;
-      wave.amp += (wave.tamp - wave.amp) * 0.04;
-      camera.position.y = wave.y;
-      var posAttr = geometry.attributes.position;
-      var arr     = posAttr.array;
-      ripple.strength += (ripple.target - ripple.strength) * 0.06;
-      var rippleOn = !reducedMotion && ripple.strength > 0.01;
-      var i = 0;
-      for (var x = 0; x < AMOUNTX; x++) {
-        for (var y = 0; y < AMOUNTY; y++) {
-          var h = (
-            Math.sin((x + count) * 0.3) * 50 +
-            Math.sin((y + count) * 0.5) * 50) * wave.amp;
-          if (rippleOn) {
-            var dx = arr[i * 3]     - ripple.x;
-            var dz = arr[i * 3 + 2] - ripple.z;
-            h += Math.exp(-(dx * dx + dz * dz) / (RIPPLE_RADIUS * RIPPLE_RADIUS)) * RIPPLE_HEIGHT * ripple.strength;
-          }
-          arr[i * 3 + 1] = h;
-          i++;
-        }
-      }
-      posAttr.needsUpdate = true;
-      renderer.render(scene, camera);
-      if (!reducedMotion) count += 0.1;
-    }
-
-    function start() { if (rafId === null) frame(); }
-    function stop()  { if (rafId !== null) { cancelAnimationFrame(rafId); rafId = null; } }
-
-    // Don't burn GPU on a background nobody can see.
-    document.addEventListener('visibilitychange', function () {
-      if (document.hidden) stop(); else start();
-    });
-
-    window.addEventListener('resize', function () {
-      camera.aspect = window.innerWidth / window.innerHeight;
-      camera.updateProjectionMatrix();
-      renderer.setSize(window.innerWidth, window.innerHeight);
-      material.uniforms.scale.value = window.innerHeight / 2;
-    });
-
-    start();
-
-    window._setDotColor = function (hex) {
-      var colAttr = geometry.attributes.color;
-      var r, g, b;
-      if (hex) {
-        var parsed = parseInt(hex.replace('#', ''), 16);
-        r = ((parsed >> 16) & 255) / 255;
-        g = ((parsed >>  8) & 255) / 255;
-        b = ( parsed        & 255) / 255;
-      } else {
-        r = 240/255; g = 237/255; b = 232/255;
-      }
-      for (var i = 0; i < colAttr.count; i++) colAttr.setXYZ(i, r, g, b);
-      colAttr.needsUpdate = true;
-    };
-  }
-
-  // ── 15. ROBOT SECTION SPOTLIGHT ──────────────────────────
-  // ── SPLINE WATERMARK REMOVAL ──────────────────────────────
-
-
-  function initRobotSpotlight() {
-    var section = document.getElementById('claude-robot');
-    var spotlight = document.getElementById('robotSpotlight');
-    if (!section || !spotlight) return;
-
-    section.addEventListener('mousemove', function (e) {
-      var rect = section.getBoundingClientRect();
-      var x = ((e.clientX - rect.left) / rect.width) * 100;
-      var y = ((e.clientY - rect.top) / rect.height) * 100;
-      spotlight.style.setProperty('--spot-x', x + '%');
-      spotlight.style.setProperty('--spot-y', y + '%');
-      spotlight.style.background = 'radial-gradient(600px circle at ' + x + '% ' + y + '%, rgba(201, 162, 39, 0.06), transparent 70%)';
-    });
-  }
-
-  // ── 16. DOWNLOAD WIDGET ───────────────────────────────────
-  function initDownloadWidget() {
-    var btn        = document.getElementById('dwDownloadBtn');
-    var widget     = document.getElementById('downloadWidget');
-    var statusEl   = document.getElementById('dwStatusText');
-    var progressEl = document.getElementById('dwProgressFill');
-    var timeEl     = document.getElementById('dwTime');
-    var filesEl    = document.getElementById('dwFiles');
-    if (!btn || !widget) return;
-
-    var isDownloading = false;
-    var animInterval   = null;
-    var scrambleTimer  = null;
-    var ALPHABETS      = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
-
-    function randChar() {
-      return ALPHABETS[Math.floor(Math.random() * 26)];
-    }
-
-    function scrambleTo(target, onDone) {
-      if (scrambleTimer) clearInterval(scrambleTimer);
-      var iterations = 0;
-      var maxIter    = target.length * 10;
-      var stepMs     = Math.round(800 / maxIter);
-
-      scrambleTimer = setInterval(function () {
-        var result = '';
-        for (var i = 0; i < target.length; i++) {
-          if (target[i] === ' ') { result += ' '; continue; }
-          result += (i <= iterations / 10) ? target[i] : randChar();
-        }
-        statusEl.textContent = result;
-        iterations++;
-        if (iterations > maxIter) {
-          clearInterval(scrambleTimer);
-          statusEl.textContent = target;
-          if (onDone) onDone();
-        }
-      }, stepMs);
-    }
-
-    function formatTime(seconds) {
-      var m = Math.floor(seconds / 60);
-      var s = seconds % 60;
-      return m + 'min ' + (s < 10 ? '0' + s : s) + 'sec';
-    }
-
-    function resetWidget() {
-      isDownloading = false;
-      widget.classList.remove('is-downloading');
-      btn.disabled = false;
-      progressEl.style.width = '0%';
-      timeEl.textContent  = '2min 34sec';
-      filesEl.textContent = '0';
-      scrambleTo('READY');
-    }
-
-    function startDownload() {
-      if (isDownloading) return;
-      isDownloading = true;
-
-      // Start animation state
-      widget.classList.add('is-downloading');
-      btn.disabled = true;
-      scrambleTo('DOWNLOADING');
-
-      var progress     = 0;
-      var totalSeconds = 154;
-
-      if (animInterval) clearInterval(animInterval);
-      animInterval = setInterval(function () {
-        progress++;
-        var secondsLeft = Math.max(0, Math.round(totalSeconds * (1 - progress / 100)));
-        var filesCount  = Math.floor((progress / 100) * 1000);
-
-        progressEl.style.width  = progress + '%';
-        timeEl.textContent      = formatTime(secondsLeft);
-        filesEl.textContent     = filesCount.toLocaleString();
-
-        if (progress >= 100) {
-          clearInterval(animInterval);
-          // Trigger PDF download at 100%
-          var a = document.createElement('a');
-          a.href     = 'JACK%20HICKS%20RESUME.pdf';
-          a.download = 'Jack Hicks Resume.pdf';
-          a.target   = '_blank';
-          document.body.appendChild(a);
-          a.click();
-          document.body.removeChild(a);
-          setTimeout(resetWidget, 800);
-        }
-      }, 25); // 2.5s total
-    }
-
-    // Initialize
-    statusEl.textContent  = 'READY';
-    timeEl.textContent    = '2min 34sec';
-    filesEl.textContent   = '0';
-    btn.addEventListener('click', startDownload);
-  }
-
   // ── 19. SCROLL BUTTON ─────────────────────────────────────
   function initScrollBtn() {
     var btn = document.getElementById('scrollBtn');
@@ -1298,10 +742,16 @@
     ];
 
     var mPreloaded = MUSIC_TRACKS.map(function (t) {
-      var a = new Audio(t.src);
-      a.preload = 'auto';
+      var a = new Audio();
+      a.preload = 'none';      // 42 MB of songs: each one loads when its button is reached, not on every visit
+      a.src = t.src;
       a.volume = 0.85;
       return a;
+    });
+    songBtns.forEach(function (btn, i) {
+      ['pointerenter', 'focus', 'touchstart'].forEach(function (ev) {
+        btn.addEventListener(ev, function () { if (mPreloaded[i].preload === 'none') { mPreloaded[i].preload = 'auto'; mPreloaded[i].load(); } }, { passive: true, once: true });
+      });
     });
 
     var npBarEl = document.querySelector('.now-playing');
@@ -1348,6 +798,9 @@
       document.documentElement.style.removeProperty('--muted');
       document.documentElement.style.removeProperty('--bg');
       document.documentElement.style.removeProperty('--border');
+      document.documentElement.style.removeProperty('--accent');
+      document.documentElement.style.removeProperty('--accent-rgb');
+      document.documentElement.removeAttribute('data-song');
       if (window._setDotColor) window._setDotColor(null);
       songBtns.forEach(function(btn) {
         btn.style.color       = '';
@@ -1371,18 +824,13 @@
     }
 
 
-    // ── Claude logo: a gooey, lava-lamp burst that breathes in time with the song ──
+    // ── The dots swell with the song ──
     // Beat detection feeds a small phase-locked loop (beatPos counts beats). Motion is drawn from beatPos,
-    // so it keeps swelling on the beat even between detections and follows the song's tempo.
-    var claudeLogo = document.querySelector('.robot-claude-logo');
-    var claudeRays = claudeLogo ? [].map.call(claudeLogo.querySelectorAll('line'), function (el, i) { return { el: el, base: Math.abs(parseFloat(el.getAttribute('y2'))), angle: i * 30 }; }) : [];
-    var claudeCore = claudeLogo ? claudeLogo.querySelector('.claude-core') : null;
-    var N = claudeRays.length;
-    var beat = {
+    // so it keeps swelling on the beat even between detections. dots.js reads window._beat.
+    var beat = window._beat = {
       ctx: null, analyser: null, srcs: {}, data: null,
       avg: 0.2, lastBeat: 0, intervals: [], period: 520, beatPos: 0, swell: 0,
-      bands: claudeRays.map(function () { return 0; }), lens: claudeRays.map(function () { return 0.8; }),
-      sways: claudeRays.map(function () { return 0; }), level: 0, scale: 1, last: 0, playedAt: 0, sawSignal: false
+      level: 0, last: 0, playedAt: 0, sawSignal: false
     };
     var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -1404,12 +852,13 @@
           beat.srcs[idx] = beat.ctx.createMediaElementSource(el);
           beat.srcs[idx].connect(beat.analyser);
         }
-      } catch (e) { /* no Web Audio: the logo keeps a steady tempo */ }
+      } catch (e) { /* no Web Audio: the dots keep a steady tempo */ }
       beat.playedAt = performance.now();
       beat.sawSignal = false;
       beat.intervals = [];
       beat.lastBeat = 0;
       beat.avg = 0.2;
+      beatStart();
     }
 
     function median(a) { var b = a.slice().sort(function (x, y) { return x - y; }); return b[Math.floor(b.length / 2)]; }
@@ -1457,45 +906,16 @@
         beat.beatPos += dt * 1000 / 2600;           // idle: one slow breath every ~2.6s
       }
 
-      if (claudeLogo) {
-        var phase = beat.beatPos - Math.floor(beat.beatPos);
-        // one swell per beat: quick rise, long soft fall
-        var swellT = phase < 0.4 ? ease01(phase / 0.4) : 1 - ease01((phase - 0.4) / 0.6);
-        beat.swell += (swellT - beat.swell) * follow;
-        var bar = beat.beatPos / 4;                  // a wave of reach travels once around the ring every 4 beats
-        var depth = playing ? 1 : 0.35;
-
-        for (var r = 0; r < N; r++) {
-          var ray = claudeRays[r], pos = r / N;
-          var target = 0;
-          if (playing && beat.data && beat.sawSignal) {
-            var lo = 1 + r * 3, band = 0;
-            for (var k = lo; k < lo + 3; k++) band += beat.data[k];
-            target = band / 3 / 255;
-          }
-          beat.bands[r] += (target - beat.bands[r]) * follow * 0.7;
-
-          var wave = 0.5 + 0.5 * Math.cos(2 * Math.PI * (pos - bar));          // the traveling bump
-          var drift = 0.14 * Math.sin(now / 2300 + r * 0.9) + 0.09 * Math.sin(now / 3700 + r * 1.9);
-          var want = 0.7 + drift + depth * (0.5 * beat.swell * (0.45 + 0.55 * wave) + 0.34 * beat.bands[r] + 0.16 * wave * beat.level);
-          beat.lens[r] += (want - beat.lens[r]) * follow;
-          ray.el.setAttribute('y2', (-ray.base * beat.lens[r]).toFixed(1));
-
-          // rays also lean sideways a little as the wave passes, so the burst twists and oozes
-          var swayWant = depth * (7 * Math.sin(2 * Math.PI * (pos - bar)) * (0.4 + 0.6 * beat.swell)) + 4 * Math.sin(now / 3100 + r * 1.3);
-          beat.sways[r] += (swayWant - beat.sways[r]) * follow * 0.6;
-          ray.el.setAttribute('transform', 'rotate(' + (ray.angle + beat.sways[r]).toFixed(2) + ')');
-          ray.el.style.strokeWidth = (6.4 + 2.6 * Math.sin(now / 1900 + r * 1.4) + 3 * depth * beat.swell * wave).toFixed(2);
-        }
-        if (claudeCore) claudeCore.setAttribute('r', (7.5 + depth * (6 * beat.swell + 3 * beat.level)).toFixed(2));
-        beat.scale += ((1 + depth * (0.09 * beat.swell + 0.04 * beat.level)) - beat.scale) * follow;
-        claudeLogo.style.transform = 'scale(' + beat.scale.toFixed(3) + ')';
-        claudeLogo.style.filter = 'drop-shadow(0 0 ' + (4 + 16 * depth * beat.swell).toFixed(1) + 'px rgba(var(--logo-rgb),' + (0.2 + 0.5 * depth * beat.swell).toFixed(2) + '))';
-        claudeLogo.setAttribute('data-bpm', playing ? Math.round(60000 / beat.period) : '');
-      }
-      requestAnimationFrame(beatFrame);
+      var phase = beat.beatPos - Math.floor(beat.beatPos);
+      // one swell per beat: quick rise, long soft fall
+      var swellT = playing ? (phase < 0.4 ? ease01(phase / 0.4) : 1 - ease01((phase - 0.4) / 0.6)) : 0;
+      beat.swell += (swellT - beat.swell) * follow;
+      if (playing || beat.swell > 0.01) requestAnimationFrame(beatFrame); else { beat.swell = beat.level = 0; beat.running = false; }
     }
-    if (claudeLogo && !reduceMotion) requestAnimationFrame(beatFrame);
+    function beatStart() {
+      if (reduceMotion || beat.running) return;
+      beat.running = true; beat.last = 0; requestAnimationFrame(beatFrame);
+    }
 
     function mStop() {
       if (mAudio) { mAudio.pause(); mAudio.currentTime = 0; mAudio = null; }
@@ -1547,40 +967,19 @@
         ppBtnEl.classList.remove('live'); mSetIcon(false);
       } else if (!mPlaying && mIdx >= 0) {
         if (!mAudio) { mPlay(mIdx); }
-        else { mAudio.play(); mPlaying = true; songBtns[mIdx].classList.add('is-playing'); ppBtnEl.classList.add('live'); mSetIcon(true); }
+        else { mAudio.play(); mPlaying = true; beatStart(); songBtns[mIdx].classList.add('is-playing'); ppBtnEl.classList.add('live'); mSetIcon(true); }
       }
     });
   }
 
   // ── INIT ─────────────────────────────────────────────────
   function init() {
-    renderProjects();
-    renderLocation();
     renderSocialLinks();
     renderLandingIcons();
     applyEmailLinks();
-    checkProfilePhoto();
     initLandingScramble();
-    initDottedSurface();
     initScrollBtn();
-    initRobotSpotlight();
-
-    initDownloadWidget();
     initMusicPlayer();
-
-    var dubCard = document.getElementById('dubstamperCard');
-    if (dubCard) dubCard.addEventListener('click', openDubstamperPanel);
-
-    var cratesCard = document.getElementById('cratesCard');
-    if (cratesCard) {
-      cratesCard.addEventListener('click', openCratesPanel);
-      initCratesCardStrip();
-    }
-
-    updateTime();
-    setInterval(updateTime, 1000);
-
-    idleTimeout = setTimeout(startIdleAnimation, 4000);
   }
 
   if (document.readyState === 'loading') {
@@ -1588,15 +987,5 @@
   } else {
     init();
   }
-
-  var aboutNav = document.getElementById('aboutNavBtn');
-  if (aboutNav) aboutNav.addEventListener('click', function () {
-    document.getElementById('resume').scrollIntoView({ behavior: 'smooth' });
-  });
-
-  var resumeNav = document.getElementById('resumeNavBtn');
-  if (resumeNav) resumeNav.addEventListener('click', function () {
-    document.getElementById('personal').scrollIntoView({ behavior: 'smooth' });
-  });
 
 })();

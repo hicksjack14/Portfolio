@@ -2,11 +2,12 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="Jack Hicks — Talent Representative, Producer, and Content Strategist. Portfolio of work in entertainment, live production, and media." />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="description" content="Jack Hicks: producer, technical director, builder and storyteller. Live production, social and the things he builds." />
+  <meta name="theme-color" content="#0D0D0F" />
   <meta http-equiv="Content-Security-Policy" content="frame-ancestors 'none'">
   <meta property="og:title" content="Jack Hicks" />
-  <meta property="og:description" content="Talent representative and content strategist. Portfolio of work in entertainment, live production, and media." />
+  <meta property="og:description" content="Producer, technical director, builder and storyteller. Live production, social and the things he builds." />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://hicksjack14.github.io/Portfolio/" />
   <title>Jack Hicks</title>
@@ -15,6 +16,8 @@
   <link rel="stylesheet" href="redesign.css" />
   <link rel="stylesheet" href="showcase.css" />
   <link rel="stylesheet" href="logos.css" />
+  <link rel="stylesheet" href="soundboard.css" />
+  <link rel="stylesheet" href="stage.css" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700;900&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
@@ -22,34 +25,17 @@
 </head>
 <body>
 
-  <!-- THREE.JS DOT WAVE — fixed behind all sections -->
-  <div id="landingCanvas" class="landing-canvas"></div>
+  <a class="skip-link" href="#work">Skip to work</a>
+
+  <!-- One field of dots behind the whole page: the wave, and every symbol built from it (dots.js) -->
+  <canvas id="dots" class="dots-canvas" aria-hidden="true"></canvas>
+
+  <nav class="site-nav" aria-label="Sections">
+    <a href="#work">Work</a><a href="#personal">Personal</a><a href="#about">About</a><a href="#resume">Resume</a><a href="#contact">Contact</a>
+  </nav>
 
   <!-- SECTION 0: Landing -->
   <section id="landing" class="landing-section">
-
-    <nav class="landing-nav nav-tabs" id="landingNavTabs">
-      <a class="nav-tab" href="#work">
-        <svg class="nav-tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7.5" width="18" height="12" rx="1.5"/><path d="M8 7.5V6a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v1.5"/><path d="M3 12.5h18"/></svg>
-        <span class="nav-tab-label"><span>Work</span></span>
-      </a>
-      <a class="nav-tab" href="#about">
-        <svg class="nav-tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.2"/><path d="M5 20c1.2-4 4-6 7-6s5.8 2 7 6"/></svg>
-        <span class="nav-tab-label"><span>About</span></span>
-      </a>
-      <a class="nav-tab" href="#resume">
-        <svg class="nav-tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h7l4 4v14a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><path d="M14 3v4h4"/><path d="M9 13h6M9 17h6"/></svg>
-        <span class="nav-tab-label"><span>Resume</span></span>
-      </a>
-      <a class="nav-tab" href="#personal">
-        <svg class="nav-tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="13" rx="1.5"/><path d="M8 21h8M12 17v4"/><path d="m9 13 2.2-2.6L13 12l3-3.5" stroke-linecap="round"/></svg>
-        <span class="nav-tab-label"><span>Personal</span></span>
-      </a>
-      <a class="nav-tab" href="#contact">
-        <svg class="nav-tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="1.5"/><path d="m4 6.5 8 6.5 8-6.5"/></svg>
-        <span class="nav-tab-label"><span>Contact</span></span>
-      </a>
-    </nav>
 
     <div id="soundboard-box">
 
@@ -58,11 +44,11 @@
       </div>
 
       <div class="song-buttons">
-        <button class="song-btn btn-eagles" data-idx="0" aria-label="Eagles — Try and Love Again"><svg class="song-btn-icon" viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg"><polygon points="5,3 19,12 5,21"/></svg></button>
-        <button class="song-btn btn-cole" data-idx="1" aria-label="J. Cole — Crooked Smile"><svg class="song-btn-icon" viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg"><polygon points="5,3 19,12 5,21"/></svg></button>
-        <button class="song-btn btn-ozzy" data-idx="2" aria-label="Ozzy Osbourne — Dreamer"><svg class="song-btn-icon" viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg"><polygon points="5,3 19,12 5,21"/></svg></button>
-        <button class="song-btn btn-mac" data-idx="3" aria-label="Mac DeMarco — Still Beating"><svg class="song-btn-icon" viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg"><polygon points="5,3 19,12 5,21"/></svg></button>
-        <button class="song-btn btn-kendrick" data-idx="4" aria-label="Kendrick Lamar — Sing About Me, I'm Dying of Thirst"><svg class="song-btn-icon" viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg"><polygon points="5,3 19,12 5,21"/></svg></button>
+        <button class="song-btn btn-eagles" data-idx="0" aria-label="Eagles, Try and Love Again"><svg class="song-btn-icon" viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg"><polygon points="5,3 19,12 5,21"/></svg></button>
+        <button class="song-btn btn-cole" data-idx="1" aria-label="J. Cole, Crooked Smile"><svg class="song-btn-icon" viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg"><polygon points="5,3 19,12 5,21"/></svg></button>
+        <button class="song-btn btn-ozzy" data-idx="2" aria-label="Ozzy Osbourne, Dreamer"><svg class="song-btn-icon" viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg"><polygon points="5,3 19,12 5,21"/></svg></button>
+        <button class="song-btn btn-mac" data-idx="3" aria-label="Mac DeMarco, Still Beating"><svg class="song-btn-icon" viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg"><polygon points="5,3 19,12 5,21"/></svg></button>
+        <button class="song-btn btn-kendrick" data-idx="4" aria-label="Kendrick Lamar, Sing About Me, I'm Dying of Thirst"><svg class="song-btn-icon" viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg"><polygon points="5,3 19,12 5,21"/></svg></button>
       </div>
 
       <p class="soundboard-caption">A few songs I keep coming back to.<br>Press a button.</p>
@@ -91,10 +77,10 @@
 
     <div class="landing-center">
       <div class="landing-name-wrap">
-        <span id="landingName" class="landing-name">JACK HICKS</span>
+        <h1 id="landingName" class="landing-name" aria-label="Jack Hicks">JACK HICKS</h1>
       </div>
-      <div class="landing-roles" aria-label="Talent rep, technical director, music journalist, content strategist, producer">
-        <span class="roles-slash" aria-hidden="true">/</span><span class="roles-text" id="rolesText" aria-hidden="true">TALENT REP</span>
+      <div class="landing-roles" role="img" aria-label="Producer, technical director, builder, storyteller">
+        <span class="roles-slash" aria-hidden="true">/</span><span class="roles-text" id="rolesText" aria-hidden="true">PRODUCER</span>
       </div>
       <div id="landingSocialIcons" class="landing-social-icons"></div>
     </div>
@@ -107,401 +93,70 @@
 
   </section>
 
-  <!-- SECTION 1: Work / Hero (100vh) -->
-  <section id="work" class="work-section">
+  <main id="stage">
+    <section class="st-word" id="work" data-sym="word:WORK"><div class="st-stick"><h2 class="st-sr">Work</h2><div class="st-slot"></div></div></section>
+    <div id="workList"></div>
 
-    <div class="work-table-header">
-      <span></span>
-      <span>PROJECT</span>
-      <span>ROLE</span>
-      <span>TYPE</span>
-      <span></span>
-      <span>YEAR</span>
-    </div>
+    <section class="st-word" id="personal" data-sym="word:PERSONAL|WORK"><div class="st-stick"><h2 class="st-sr">Personal work</h2><div class="st-slot"></div></div></section>
+    <div id="personalList"></div>
 
-    <main class="portfolio-container" id="portfolioContainer">
-      <ul class="project-list" id="projectList" role="list">
-        <!-- rendered by script.js -->
-      </ul>
-    </main>
-
-    <div class="background-image" id="backgroundImage" role="img" aria-hidden="true"></div>
-    <div class="project-logo" id="projectLogo" aria-hidden="true"></div>
-
-    <aside class="corner-elements">
-      <div class="corner-item top-left"></div>
-      <nav class="corner-item top-right" id="cornerNav">
-        <a href="#about">About</a>
-        <span class="sep">|</span>
-        <a href="#resume">Resume</a>
-        <span class="sep">|</span>
-        <a href="#personal">Personal</a>
-        <span class="sep">|</span>
-        <a href="#contact">Contact</a>
-      </nav>
-      <time class="corner-item bottom-right" id="currentTime"></time>
-    </aside>
-
-  </section>
-
-  <!-- SECTION 2: About -->
-  <section id="about" class="content-section">
-    <div class="content-inner">
-      <div class="section-label">001 — ABOUT</div>
-      <div class="about-grid">
-        <div class="about-text">
-          <p>I am a senior at Syracuse University studying Television, Radio and Film at Newhouse. I grew up in a small town in Connecticut with cerebral palsy, played a lot of soccer, and spent most of my time singing and beatboxing. Senior year I led my school's a cappella group, got deeper into music, and started getting genuinely curious about how the industry works. That curiosity is what brought me to Syracuse and eventually to talent representation.</p>
-          <p>I just got back from an amazing experience interning with Ariel Helwani at Uncrowned and studying with Newhouse NYC, where I also got to work The ESPYs. Now I am heading into this year continuing on as Technical Director and music journalist for Loud and Clear and serving as Director of Social Media at University Union.</p>
-          <p>My love of sports and storytelling pulled me into production. At the core of all of it is curiosity. I think perspective and empathy are the most valuable things you can collect, and that music, TV, film, and social media are the best ways to get them.</p>
-          <a href="mailto:jack.hunter.hicks@gmail.com" class="contact-link" data-email>jack.hunter.hicks@gmail.com</a>
-        </div>
-        <div class="about-photo">
-          <div class="photo-placeholder" id="profilePhoto">
-            <span>PHOTO</span>
+    <section class="st-piece st-about" id="about" data-sym="jhh"><div class="st-stick">
+      <div class="st-slot"></div>
+      <div class="st-copy">
+        <h2 class="st-title">Chasing knowledge</h2>
+        <div class="st-who">
+          <img src="assets/profile/profile-photo.webp" alt="Jack Hicks on camera at a Loud and Clear shoot" width="1018" height="1358" loading="lazy" decoding="async" />
+          <div class="st-body">
+            <p>I'm a senior at Newhouse studying Television, Radio and Film. I grew up playing soccer, singing and beatboxing, and led my school's a cappella group. That curiosity brought me to Syracuse.</p>
+            <p>I think perspective and empathy are the most valuable things you can collect, and that music, TV, film, and social media are the best ways to get them.</p>
           </div>
         </div>
       </div>
-    </div>
+    </div></section>
 
-    <button class="section-nav-btn section-nav-left" id="aboutNavBtn">
-      <span class="section-nav-label">RESUME</span>
-      <span class="section-nav-arrow">↓</span>
-    </button>
-  </section>
-
-  <!-- SECTION 3: Resume -->
-  <section id="resume" class="content-section">
-    <div class="content-inner">
-      <div class="section-label">002 — RESUME</div>
-      <div class="arc-sub">THE RESUME</div>
-      <div class="resume-actions">
-        <a class="rs-btn" href="JACK%20HICKS%20RESUME.pdf" download="Jack Hicks Resume.pdf">DOWNLOAD PDF</a>
-        <a class="rs-btn rs-btn--ghost" href="JACK%20HICKS%20RESUME.pdf" target="_blank" rel="noopener">OPEN FULL SIZE</a>
+    <section class="st-resume" id="resume"><div class="st-grid">
+      <div class="st-side"><div class="st-slot"></div></div>
+      <div class="st-rows">
+        <h2 class="st-title">Resume</h2>
+        <div class="st-row" data-sym="uu"><h3>University Union</h3><p>Director of Social Media since May 2026, Communications Coordinator before that</p><span class="st-when">Jan 2026 to now</span></div>
+        <div class="st-row" data-sym="crown"><h3>Uncrowned</h3><p>Production intern, New York</p><span class="st-when">Summer 2026</span></div>
+        <div class="st-row" data-sym="espys"><h3>The ESPYs</h3><p>Talent escort, New York</p><span class="st-when">July 2026</span></div>
+        <div class="st-row" data-sym="mh"><h3>M&amp;H Inc.</h3><p>Talent representative</p><span class="st-when">Jan 2026 to now</span></div>
+        <div class="st-row" data-sym="otn"><h3>Orange Television Network</h3><p>Technical director, talent booker and music journalist, Loud and Clear</p><span class="st-when">Jan 2025 to now</span></div>
+        <div class="st-row" data-sym="word:OLE|RED"><h3>Ole Red</h3><p>Host and food runner, Nashville</p><span class="st-when">May to Dec 2025</span></div>
+        <div class="st-row" data-sym="dorm"><h3 class="st-case">dormTALK</h3><p>Co-producer, podcast</p><span class="st-when">2023 to 2024</span></div>
+        <div class="st-row" data-sym="word:NEW|HOUSE"><h3>Syracuse University</h3><p>B.S. Television, Radio and Film, Entertainment Business. Minors in Business and History. GPA 3.74, Dean's List.</p><span class="st-when">May 2027</span></div>
+        <p class="st-tools">Also: artist booking, event marketing, podcast production, Adobe Premiere Pro, motion graphics, full-stack app development, Python, HTML and CSS, Claude Code.</p>
+        <a class="st-go" href="JACK%20HICKS%20RESUME.pdf" target="_blank" rel="noopener">Download the PDF</a>
       </div>
-      <div class="resume-grid">
-        <div class="resume-col">
-          <div class="resume-col-label">ENTERTAINMENT EXPERIENCE</div>
-          <div class="resume-item">
-            <div class="resume-role">DIRECTOR OF SOCIAL MEDIA</div>
-            <div class="resume-meta">University Union | Syracuse, NY | May 2026 to Current</div>
-            <div class="resume-detail">Stepped into the Director of Social Media role for University Union's 2026–27 board, co-leading alongside Elenore Fresnel after a year as Communications Coordinator. Building out creative content strategy and a data-driven approach to posting for one of the biggest student-run entertainment organizations in the country.</div>
-          </div>
-          <div class="resume-item">
-            <div class="resume-role">PRODUCTION INTERN</div>
-            <div class="resume-meta">Uncrowned | New York, NY | Summer 2026</div>
-            <div class="resume-detail">Worked in NYC on the Ariel Helwani Show as part of Uncrowned's combat sports media team. Helped develop assets, handled courtesies, and picked up small production tasks like camera work. Shadowed the Exec Producer, Graphics Producer, Technical Director, and Audio Engineer across departments. Got air time weekly for Boys in the Back, anywhere from a few minutes to a full hour.</div>
-          </div>
-          <div class="resume-item">
-            <div class="resume-role">TALENT ESCORT</div>
-            <div class="resume-meta">The ESPYs | New York, NY | July 15, 2026</div>
-            <div class="resume-detail">Escorted talent Kelis Armstrong, Julia Howe, and Samuel Phillips throughout the show, and moved around additional talent across the event as needed. Worked the full live broadcast, getting a firsthand look at production at a major scale.</div>
-          </div>
-          <div class="resume-item">
-            <div class="resume-role">TALENT REPRESENTATIVE</div>
-            <div class="resume-meta">M&amp;H Inc. | Syracuse, NY | Jan 2026 to Current</div>
-            <div class="resume-detail">Represented emerging independent artist Isabella Allon, overseeing strategic rollout of three single releases. Coordinated live performance opportunities through outreach to bookers and creative collectives. Presented A&amp;R research for UTA, pitching new clients in-person.</div>
-          </div>
-          <div class="resume-item">
-            <div class="resume-role">TECHNICAL DIRECTOR / TALENT BOOKER / MUSIC JOURNALIST</div>
-            <div class="resume-meta">Orange Television Network | Syracuse, NY | Jan 2025 to Current</div>
-            <div class="resume-detail">Lead talent outreach and A&amp;R research to identify and secure local artists for production. Serve as Technical Director during shoots, operating a video switchboard splicing 2–4 camera feeds. Oversee end-to-end workflow from booking to final YouTube upload. As the show's music journalist, write my own questions and interview the talent for 15 to 30 minutes, with the interviews running in the same episodes as the performances.</div>
-          </div>
-          <div class="resume-item">
-            <div class="resume-role">COMMUNICATIONS COORDINATOR</div>
-            <div class="resume-meta">University Union | Syracuse, NY | Jan 2026 – May 2026</div>
-            <div class="resume-detail">Communications Coordinator for University Union, but the job went well beyond managing messaging. I worked closely with our director and content creation team on social media board to generate ideas, then go out and execute them. That meant going around campus, asking students questions on camera, and building videos that connect with our audience. I helped bridge strategy and creation, staying involved at every step from concept to post.</div>
-          </div>
-          <div class="resume-item">
-            <div class="resume-role">HOST / FOOD RUNNER</div>
-            <div class="resume-meta">Ole Red | Nashville, TN | May–Dec 2025</div>
-            <div class="resume-detail">Delivered high-volume guest service in a five-story live music venue. Supported artists and VIP experiences at Spotify House during CMA Fest. Operated in fast-paced, high-pressure environments requiring adaptability and attention to detail.</div>
-          </div>
-          <div class="resume-item">
-            <div class="resume-role">CO-PRODUCER</div>
-            <div class="resume-meta">dormTALK Podcast | Syracuse, NY | Sep 2023 to May 2024</div>
-            <div class="resume-detail">Co-produced podcast episodes with founder Tyler Gentry, filmed in his apartment on south campus. Created visuals, captions, and content for Instagram and TikTok. Also produced tinyDORM, a Tiny Desk-style series spotlighting Syracuse student musicians.</div>
-          </div>
-        </div>
-        <div class="resume-col">
-          <div class="resume-col-label">EDUCATION</div>
-          <div class="resume-item">
-            <div class="resume-role">SYRACUSE UNIVERSITY</div>
-            <div class="resume-meta">S.I. Newhouse School of Public Communications | Expected May 2027</div>
-            <div class="resume-detail">B.S. Television, Radio &amp; Film, Entertainment Business Track<br/>Minors: Business &amp; History<br/>GPA: 3.74 / 4.00, Dean's List<br/>Current: Senior</div>
-          </div>
-          <div class="resume-col-label" style="margin-top: 2.5rem;">SKILLS</div>
-          <div class="skills-list">
-            <span>Talent Management</span>
-            <span>A&amp;R Research</span>
-            <span>Live TV Production</span>
-            <span>Technical Direction</span>
-            <span>Video Editing</span>
-            <span>Multi-Camera Switching</span>
-            <span>Social Media Strategy</span>
-            <span>Content Creation</span>
-            <span>Event Marketing</span>
-            <span>Artist Booking</span>
-            <span>Podcast Production</span>
-            <span>Adobe Premiere Pro</span>
-            <span>Prompt Engineering</span>
-            <span>Agentic AI Workflows</span>
-            <span>HTML &amp; CSS</span>
-            <span>Claude Code</span>
-            <span>Full-Stack App Development</span>
-            <span>API Integrations</span>
-            <span>Motion Graphics &amp; Video Automation</span>
-            <span>Python Scripting &amp; Automation</span>
-            <span>Short-Form Video Strategy</span>
-            <span>DIY Hardware Builds</span>
-            <span>Data Analysis &amp; Reporting</span>
-          </div>
-        </div>
-      </div>
-    </div>
+    </div></section>
 
-    <div class="resume-photo">
-      <img src="assets/profile/resume-photo.webp" alt="On set" width="1000" height="750" loading="lazy" decoding="async" />
-    </div>
-
-    <button class="section-nav-btn section-nav-right" id="resumeNavBtn">
-      <span class="section-nav-label">PERSONAL</span>
-      <span class="section-nav-arrow">↓</span>
-    </button>
-  </section>
-
-  <!-- SECTION 3: Personal Work -->
-  <section id="personal" class="content-section">
-    <div class="content-inner">
-      <div class="section-label">003 — PERSONAL WORK</div>
-
-      <div class="personal-intro">
-        <p>Outside of production roles and coursework, this is where the personal projects live. The work built for my own sake.</p>
-      </div>
-
-      <!-- Personal Projects -->
-      <div class="personal-projects-grid">
-        <div class="personal-project-card" id="dubstamperCard" style="cursor:pointer; position:relative;">
-          <div class="pp-img-strip">
-            <div class="pp-img" style="flex:1; background-image: url('assets/dubstamper-logo.webp'); background-size: cover; background-position: center 40%;"></div>
-          </div>
-          <div class="pp-label">SOCIAL MEDIA</div>
-          <div class="pp-title">DUBSTAMPER</div>
-          <div class="pp-meta">@dubstamper · Instagram · TikTok · YouTube Shorts</div>
-          <p class="pp-desc">A daily music account spotlighting one song per day. Its meaning, how it was made, why it matters. Editorial aesthetic, archival visuals, music journalism sensibility. Content strategy, captions, and production workflow all managed in-house.</p>
-          <a href="https://www.instagram.com/dubstamper/" class="pp-link" target="_blank" rel="noopener noreferrer">View on Instagram ↗</a>
-          <span class="ds-tap-hint">TAP TO EXPLORE →</span>
-        </div>
-        <div class="personal-project-card">
-          <div class="pp-img-strip">
-            <div class="pp-img pp-img-main" style="background-image: url('assets/work/personal-edits/thumbnail%203.jpg')"></div>
-            <div class="pp-img pp-img-secondary" style="background-image: url('assets/work/personal-edits/thumbnail.jpg')"></div>
-          </div>
-          <div class="pp-label">VIDEO — 2024</div>
-          <div class="pp-title">PERSONAL EDITS</div>
-          <div class="pp-meta">Short-form edits &amp; creative video work</div>
-          <p class="pp-desc">A collection of personal video projects: cinematic edits, experimental short-form content, and creative work made for the craft of it.</p>
-          <a href="https://www.instagram.com/jackzfilmz/" class="pp-link" target="_blank" rel="noopener noreferrer">View on Instagram ↗</a>
-        </div>
-        <div class="personal-project-card personal-project-card--game">
-          <div class="pp-img-strip">
-            <div class="pp-img" style="flex:1; background-image: url('assets/work/trackz/thumbnail.webp'); background-position: center 30%;"></div>
-          </div>
-          <div class="pp-label">BROWSER GAME</div>
-          <div class="pp-title">TRACKZ</div>
-          <div class="pp-meta">Phaser 3 · pixel art · 5 tracks</div>
-          <p class="pp-desc">A side-scrolling runner built around my own soundboard — pick a song, then survive a pixel-art obstacle course synced to the track.</p>
-          <a href="game/index.html" class="pp-link" target="_blank" rel="noopener noreferrer">Play the game ↗</a>
-        </div>
-        <div class="personal-project-card personal-project-card--runlab">
-          <div class="pp-img-strip lg-stage lg-stage--sm" data-logo="runlab" data-stage="1"></div>
-          <div class="pp-label">APP · TRAINING</div>
-          <div class="pp-title">RUN LAB</div>
-          <div class="pp-meta">Python · Flask · SQLite · Strava API</div>
-          <p class="pp-desc">A running app I built for myself. It pulls every run from Strava, works out my paces and heart-rate zones, plans training toward a race, and lines each run up with the songs I was listening to.</p>
-          <a href="https://hicksjack14.github.io/run-lab/" class="pp-link" target="_blank" rel="noopener noreferrer">Open the live snapshot ↗</a>
-        </div>
-        <div class="personal-project-card personal-project-card--crates" id="cratesCard" style="cursor:pointer; position:relative;">
-          <div class="pp-img-strip lg-stage" data-logo="crates" data-stage="1"></div>
-          <div class="pp-label">APP · LIVE NOW</div>
-          <div class="pp-title">CRATES</div>
-          <div class="pp-meta">Next.js · Postgres · Vercel</div>
-          <p class="pp-desc">Letterboxd for music. Log the albums you listen to, rate them, keep private liner notes, build lists, and follow friends. Designed and built by me, live for real users.</p>
-          <a href="https://crates-chi.vercel.app" class="pp-link" target="_blank" rel="noopener noreferrer">Open Crates ↗</a>
-          <span class="ds-tap-hint">HOW I BUILT IT →</span>
-        </div>
-      </div>
-
-    </div>
-
-  </section>
-
-  <!-- SECTION: Claude + Robot -->
-  <section id="claude-robot" class="content-section robot-section">
-    <div class="content-inner">
-      <div class="robot-grid">
-
-        <!-- Left: Claude thank-you text -->
-        <div class="robot-left">
-          <svg class="robot-claude-logo" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Claude">
-            <defs>
-              <filter id="claudeGoo" x="-60%" y="-60%" width="220%" height="220%" color-interpolation-filters="sRGB">
-                <feGaussianBlur in="SourceGraphic" stdDeviation="2.3" result="b"/>
-                <feColorMatrix in="b" mode="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 20 -8"/>
-              </filter>
-            </defs>
-            <g transform="translate(50,50)" stroke="#D97757" stroke-width="6" stroke-linecap="round" filter="url(#claudeGoo)">
-              <circle class="claude-core" r="7.5" fill="#D97757" stroke="none"/>
-              <line x1="0" y1="-7" x2="0" y2="-44" transform="rotate(0)"/><line x1="0" y1="-7" x2="0" y2="-33" transform="rotate(30)"/><line x1="0" y1="-7" x2="0" y2="-40" transform="rotate(60)"/><line x1="0" y1="-7" x2="0" y2="-30" transform="rotate(90)"/><line x1="0" y1="-7" x2="0" y2="-44" transform="rotate(120)"/><line x1="0" y1="-7" x2="0" y2="-35" transform="rotate(150)"/><line x1="0" y1="-7" x2="0" y2="-42" transform="rotate(180)"/><line x1="0" y1="-7" x2="0" y2="-31" transform="rotate(210)"/><line x1="0" y1="-7" x2="0" y2="-44" transform="rotate(240)"/><line x1="0" y1="-7" x2="0" y2="-34" transform="rotate(270)"/><line x1="0" y1="-7" x2="0" y2="-40" transform="rotate(300)"/><line x1="0" y1="-7" x2="0" y2="-29" transform="rotate(330)"/>
-            </g>
-          </svg>
-          <div class="robot-eyebrow">Built with Claude Code · Anthropic</div>
-          <h2 class="robot-heading">A Note on Process</h2>
-          <p class="robot-body">This portfolio was built end-to-end using Claude Code, Anthropic's AI-powered CLI. Every line of HTML, CSS, and JavaScript was written, debugged, and iterated through natural language prompting. The Three.js animation, GSAP panel system, responsive layout, and design system all came out of a real collaborative workflow.</p>
-          <p class="robot-body">That's the skill on display here. Not just the output, but knowing what to ask for, reading the code, and steering the process toward something that actually feels like you. AI prompting done with intention is a legitimate creative and technical capability, and this site is the proof.</p>
-        </div>
-
-        <!-- Right: Spline interactive robot -->
-        <div class="robot-right">
-          <iframe src="pixel-robot.html" class="pixel-robot-frame" frameborder="0" scrolling="no" allowtransparency="true" title="Pixel character"></iframe>
-        </div>
-
-      </div>
-    </div>
-    <!-- Spotlight effect layer -->
-    <div class="robot-spotlight" id="robotSpotlight"></div>
-
-
-    <!-- Claude logo — bottom right of section -->
-    <div class="section-claude-logo" aria-hidden="true">
-      <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
-        <g transform="translate(50,50)">
-          <rect x="-5" y="-44" width="10" height="28" rx="5" fill="#C9A227"/>
-          <rect x="-5" y="-44" width="10" height="28" rx="5" fill="#C9A227" transform="rotate(45)"/>
-          <rect x="-5" y="-44" width="10" height="28" rx="5" fill="#C9A227" transform="rotate(90)"/>
-          <rect x="-5" y="-44" width="10" height="28" rx="5" fill="#C9A227" transform="rotate(135)"/>
-          <rect x="-5" y="-44" width="10" height="28" rx="5" fill="#C9A227" transform="rotate(180)"/>
-          <rect x="-5" y="-44" width="10" height="28" rx="5" fill="#C9A227" transform="rotate(225)"/>
-          <rect x="-5" y="-44" width="10" height="28" rx="5" fill="#C9A227" transform="rotate(270)"/>
-          <rect x="-5" y="-44" width="10" height="28" rx="5" fill="#C9A227" transform="rotate(315)"/>
-        </g>
-      </svg>
-    </div>
-  </section>
-
-  <!-- SECTION 4: Contact -->
-  <section id="contact" class="content-section">
-    <div class="content-inner contact-inner">
-      <div class="section-label">004 — CONTACT</div>
-      <div class="contact-grid">
-
-        <!-- Left: email + tagline + social -->
-        <div class="contact-left">
-          <p class="contact-tagline">Open to production roles, collaborations,<br/>and new opportunities.</p>
-          <a href="mailto:jack.hunter.hicks@gmail.com" class="big-email" data-email>jack.hunter.hicks@gmail.com</a>
-          <div class="social-row contact-social" id="socialRow">
-            <!-- rendered by script.js based on config -->
-          </div>
-        </div>
-
-        <!-- Right: animated download widget -->
-        <div class="contact-right">
-          <div class="download-widget" id="downloadWidget">
-
-            <!-- Header: chevrons + status badge -->
-            <div class="dw-header">
-              <div class="dw-chevrons" aria-hidden="true">
-                <svg class="dw-chev dw-chev-1" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
-                <svg class="dw-chev dw-chev-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
-              </div>
-              <div class="dw-badge">
-                <span class="dw-status-text" id="dwStatusText">READY</span>
-                <span class="dw-dots" id="dwDots" aria-hidden="true">
-                  <span class="dw-dot">.</span>
-                  <span class="dw-dot">.</span>
-                  <span class="dw-dot">.</span>
-                </span>
-              </div>
-            </div>
-
-            <!-- Thick separator -->
-            <div class="dw-separator"></div>
-
-            <!-- Labels row -->
-            <div class="dw-meta-row">
-              <span class="dw-meta-label dw-col-progress">PROGRESS</span>
-              <span class="dw-meta-label dw-col-time">EST. TIME</span>
-              <span class="dw-meta-label dw-col-files">FILES COPIED:</span>
-            </div>
-
-            <!-- Values row -->
-            <div class="dw-values-row">
-              <div class="dw-col-progress">
-                <div class="dw-progress-track">
-                  <div class="dw-progress-fill" id="dwProgressFill"></div>
-                </div>
-              </div>
-              <div class="dw-value dw-col-time" id="dwTime">2min 34sec</div>
-              <div class="dw-value dw-col-files" id="dwFiles">0</div>
-            </div>
-
-            <!-- Bottom accent bar -->
-            <div class="dw-bottom-bar"></div>
-
-            <!-- Download button -->
-            <button class="dw-download-btn" id="dwDownloadBtn">&#8595; DOWNLOAD RESUME</button>
-
-          </div>
-        </div>
-
-      </div>
-    </div>
-
-  </section>
+    <section class="st-contact" id="contact">
+      <h2>Let's work</h2>
+      <a href="mailto:jack.hunter.hicks@gmail.com" class="st-email" data-email>jack.hunter.hicks@gmail.com</a>
+      <div class="social-row" id="socialRow"><!-- rendered by script.js from config --></div>
+      <a class="st-go" href="JACK%20HICKS%20RESUME.pdf" target="_blank" rel="noopener">Download my resume</a>
+    </section>
+  </main>
 
   <footer class="site-footer">
-    <span>© 2026 Jack Hicks. All rights reserved.</span>
+    <span>© 2026 Jack Hicks. All rights reserved. Built with Claude Code.</span>
   </footer>
+
+  <dialog class="st-player" id="demoPlayer" aria-label="Demo"><button class="st-close" type="button">Close</button><video controls playsinline></video></dialog>
 
   <div class="rights-note" role="note">© 2026 Jack Hicks · All rights reserved</div>
 
-  <style>
-    .pp-coming-soon-card {
-      position: relative;
-      overflow: hidden;
-    }
-    .panel-coming-soon-text {
-      color: var(--panel-accent, #C9A227);
-      font-size: 0.7rem;
-      letter-spacing: 0.3em;
-      opacity: 0.7;
-    }
-    .pp-coming-soon-stamp {
-      position: absolute;
-      top: 18px;
-      right: -22px;
-      background: transparent;
-      color: #C9A227;
-      border: 2px solid #C9A227;
-      font-family: 'IBM Plex Mono', monospace;
-      font-size: 0.6rem;
-      font-weight: 600;
-      letter-spacing: 0.15em;
-      padding: 4px 32px;
-      transform: rotate(35deg);
-      pointer-events: none;
-      opacity: 0.85;
-    }
-  </style>
   <script src="https://cdn.jsdelivr.net/npm/three@0.134.0/build/three.min.js" integrity="sha384-9EQoUIJYrv09/oYhSxnw1VpLcfPw3BM9dE7+D/3wGUPeLLa7F9Z6OAoD+i/M6FK9" crossorigin="anonymous"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" integrity="sha384-g4NTh/Iv5PPU4xPyhEWqPcwtNXOvdaDI8LLnyYfyNZOjKJeYQyjzQ9X5275eBjpt" crossorigin="anonymous"></script>
   <script src="config.js"></script>
   <script src="uu-growth.js"></script>
+  <script src="stage.js"></script>
   <script src="script.js"></script>
   <script src="logos.js"></script>
   <script src="redesign.js"></script>
   <script src="network.js"></script>
   <script src="showcase.js"></script>
-  <link rel="stylesheet" href="soundboard.css">
-  <script src="soundboard.js" defer></script>
+  <script src="dots.js"></script>
 </body>
 </html>
