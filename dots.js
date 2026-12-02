@@ -65,18 +65,21 @@
   var u = {
     time: { value: 0 }, dpr: { value: 1 }, hh: { value: 0 }, amp: { value: 1 }, dim: { value: 1 },
     wA: { value: 0 }, wB: { value: 0 }, ctrA: { value: new THREE.Vector3() }, ctrB: { value: new THREE.Vector3() },
-    sclA: { value: 1 }, sclB: { value: 1 }, dotA: { value: 4 }, dotB: { value: 4 }, ink: { value: new THREE.Vector3(240 / 255, 237 / 255, 232 / 255) }, mono: { value: 0 },
+    sclA: { value: 1 }, sclB: { value: 1 }, dotA: { value: 4 }, dotB: { value: 4 }, ink: { value: new THREE.Vector3(240 / 255, 237 / 255, 232 / 255) }, mono: { value: 0 }, bg: { value: new THREE.Vector3(13 / 255, 13 / 255, 15 / 255) }, beat: { value: 0 }, nA: { value: 0 }, nB: { value: 0 },
     mouse: { value: new THREE.Vector3(0, 0, 0) }, push: { value: new THREE.Vector3(1e5, 1e5, 0) }
   };
   var mat = new THREE.ShaderMaterial({
     transparent: true, depthWrite: false, depthTest: false, uniforms: u,
     vertexShader: [
-      'uniform float time,dpr,hh,amp,dim,wA,wB,sclA,sclB,dotA,dotB,mono;uniform vec3 ctrA,ctrB,mouse,push,ink;',
+      'uniform float time,dpr,hh,amp,dim,wA,wB,sclA,sclB,dotA,dotB,mono,beat,nA,nB;uniform vec3 ctrA,ctrB,mouse,push,ink,bg;',
+      // With a song on, logos keep their own colors. Plain white marks and lettering take the song's text color,
+      // and any dot too close to the background color leans toward the text color so it can still be seen.
+      'vec3 keep(vec3 c,float n){float near=1.-smoothstep(.1,.24,distance(c,bg));return mix(c,mix(mix(c,ink,.7*near),ink,n),mono);}',
       'attribute vec4 home;attribute vec3 kind,tA,tB,cA,cB;varying vec4 vC;varying float vS,vP;',
       // each dot has its own start time: a crest that runs along the symbol, plus a little noise
       'float go(float w,vec3 t){float d=clamp((t.x+.5)*.38+(.5-t.y)*.12+kind.z*.22,0.,.62);return smoothstep(0.,1.,clamp((w*1.62-d),0.,1.));}',
       'vec3 at(vec3 t,vec3 c,float s){vec3 p=c+vec3(t.xy*s,0.);',
-      '  float r=sin(time*.3+t.x*5.)+sin(time*.22-t.y*4.);p.z+=r*11.;',
+      '  float r=sin(time*.3+t.x*5.)+sin(time*.22-t.y*4.);p.z+=r*(11.+42.*beat);p.xy=c.xy+(p.xy-c.xy)*(1.+.035*beat);',
       '  vec2 dm=p.xy-push.xy;float q=exp(-dot(dm,dm)/(push.z*push.z+1.))*step(1.,push.z);p.xy+=normalize(dm+.001)*q*46.;p.z+=q*120.;return p;}',
       'void main(){',
       '  float h=(sin((home.z+time)*.3)*50.+sin((home.w+time)*.5)*50.)*amp;',
@@ -88,11 +91,11 @@
       '  vec4 mv=modelViewMatrix*vec4(p,1.);gl_Position=projectionMatrix*mv;',
       '  float ws=7.*dpr*hh/max(-mv.z,1.);',
       '  float ss=(dotA*tA.z*a+dotB*tB.z*b)/max(s,.001)*dpr*(900./max(-mv.z,1.));',
-      '  vec3 sc=(cA*a+cB*b)/max(s,.001);ss*=mix(1.,mix(.55,1.,smoothstep(.1,.8,dot(sc,vec3(.3,.59,.11)))),mono);',
+      '  vec3 sc=(keep(cA,nA)*a+keep(cB,nB)*b)/max(s,.001);ss*=1.+.1*beat;',
       '  vS=mix(ws,ss,s);vP=ceil(vS)+2.;gl_PointSize=vP;',
       '  float fade=1.-smoothstep(2200.,5200.,-mv.z);',
       '  float wa=.45*fade*mix(kind.y,1.,smoothstep(0.,.1,s))*mix(1.,dim,1.-s);',
-      '  vC=vec4(mix(ink,mix(sc,ink,mono),smoothstep(.15,.8,s)),mix(wa,1.,smoothstep(.1,.9,s)));',
+      '  vC=vec4(mix(ink,sc,smoothstep(.15,.8,s)),mix(wa,1.,smoothstep(.1,.9,s)));',
       '}'].join('\n'),
     fragmentShader: 'varying vec4 vC;varying float vS,vP;void main(){vec2 q=clamp(vS*.5+.5-abs(gl_PointCoord-.5)*vP,0.,1.);gl_FragColor=vec4(vC.rgb,vC.a*q.x*q.y);}'
   });
@@ -119,7 +122,9 @@
     var lo = 1.5, hi = 80;
     for (var t = 0; t < 22; t++) { var mid = (lo + hi) / 2; if (run(mid) > N) lo = mid; else hi = mid; }
     var p = run(hi, true); p.sort(function (a, b) { return a[0] - b[0] || a[1] - b[1]; });
-    return { p: p, step: hi / m, w: w / m, h: h / m };
+    // plain = no real color of its own (white marks and lettering)
+    var sat = p.reduce(function (t, q) { return t + Math.max(q[3], q[4], q[5]) - Math.min(q[3], q[4], q[5]); }, 0) / p.length;
+    return { p: p, step: hi / m, w: w / m, h: h / m, plain: sat < .12 ? 1 : 0 };
   }
   function fromImg(id, url) {
     return new Promise(function (res) {
@@ -153,7 +158,7 @@
       var j = Math.floor(i * n / N); if (i && j === Math.floor((i - 1) * n / N)) continue;
       var p = sy.p[j]; t[i * 3] = p[0]; t[i * 3 + 1] = p[1]; t[i * 3 + 2] = p[2]; c[i * 3] = p[3]; c[i * 3 + 1] = p[4]; c[i * 3 + 2] = p[5];
     }
-    at[slot].needsUpdate = ac[slot].needsUpdate = true; S[slot].id = id; S[slot].el = el; S[slot].w = 0;
+    at[slot].needsUpdate = ac[slot].needsUpdate = true; S[slot].id = id; S[slot].el = el; S[slot].w = 0; (slot === 'A' ? u.nA : u.nB).value = sy.plain;
   }
 
   /* ---------- scroll → which symbol, how formed ---------- */
@@ -203,6 +208,7 @@
     if (document.body.style.overflow === 'hidden') return; // a detail page covers everything
     var ti = u.ink.value, tk = Math.min(1, .08 * dt);
     ti.x += (tone.to[0] - ti.x) * tk; ti.y += (tone.to[1] - ti.y) * tk; ti.z += (tone.to[2] - ti.z) * tk;
+    var tb = u.bg.value; tb.x += (tone.bg[0] - tb.x) * tk; tb.y += (tone.bg[1] - tb.y) * tk; tb.z += (tone.bg[2] - tb.z) * tk;
     u.mono.value += (tone.mono - u.mono.value) * tk;
     var b = want(), k = reduced ? 1 : 1 - Math.pow(1 - .085, dt);
     if (b) {
@@ -213,7 +219,7 @@
     place('A', u.ctrA, u.sclA, u.dotA); place('B', u.ctrB, u.sclB, u.dotB);
     u.wA.value = S.A.w; u.wB.value = S.B.w;
     var m = Math.max(S.A.w, S.B.w); u.dim.value = 1 - .3 * m;
-    var bt = window._beat; u.amp.value = 1 + (bt && !reduced ? .55 * bt.swell + .25 * bt.level : 0); // the wave swells with the song
+    var bt = window._beat; u.beat.value = bt && !reduced ? bt.swell * (.55 + .6 * bt.level) : 0; u.amp.value = 1 + (bt && !reduced ? .55 * bt.swell + .25 * bt.level : 0); // the wave swells with the song
     u.dpr.value = renderer.getPixelRatio(); u.hh.value = H / 2;
     if (!reduced) u.time.value += .1 * dt;
     u.mouse.value.z += (on - u.mouse.value.z) * .06;
@@ -227,10 +233,11 @@
   ready.then(function () { document.documentElement.dataset.dots = 'ready'; });
   start();
 
-  // Songs recolor the site (script.js calls this): the wave and the symbols take the song's text color.
-  var tone = { to: [240 / 255, 237 / 255, 232 / 255], mono: 0 };
+  // Songs recolor the site (script.js calls this): the wave takes the song's text color, logos keep theirs.
+  function rgb(hex) { var n = parseInt(hex.slice(1), 16); return [(n >> 16 & 255) / 255, (n >> 8 & 255) / 255, (n & 255) / 255]; }
+  var tone = { to: rgb('#F0EDE8'), bg: rgb('#0D0D0F'), mono: 0 };
   window._setDotColor = function (hex) {
-    var n = parseInt((hex || '#F0EDE8').slice(1), 16);
-    tone.to = [(n >> 16 & 255) / 255, (n >> 8 & 255) / 255, (n & 255) / 255]; tone.mono = hex ? 1 : 0;
+    var bg = getComputedStyle(root).getPropertyValue('--bg').trim();
+    tone.to = rgb(hex || '#F0EDE8'); tone.bg = rgb(/^#\w{6}$/.test(bg) ? bg : '#0D0D0F'); tone.mono = hex ? 1 : 0;
   };
 })();
