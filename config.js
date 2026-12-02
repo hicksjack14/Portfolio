@@ -364,10 +364,7 @@ SITE_CONFIG.stage = {
     { sym: "dig", title: "The Daily Dig", role: "Music show, @dubstamper", short: true,
       text: "One song a day: what it means, how it was made, and why it matters.",
       demo: { img: "dig.jpg", mini: "dig-mini.mp4", href: "https://www.instagram.com/dubstamper/", label: "Watch on Instagram" },
-      story: "dig", storyLabel: "About the show" },
-    { sym: "word:WHAT|IF?", title: "What if", role: "Animated series", short: true,
-      text: "Each short takes one question and follows it to the end, animated in Three.js and Remotion.",
-      demo: { img: "whatif.jpg", mini: "whatif-mini.mp4", href: "https://www.instagram.com/what.if.sim.u.lator/", label: "Watch it", tall: true } }
+      story: "dig", storyLabel: "About the show" }
   ]
 };
 
