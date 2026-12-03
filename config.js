@@ -338,7 +338,7 @@ SITE_CONFIG.stage = {
       story: "crates", storyLabel: "How I built it" },
     { sym: "basement", title: "The Basement", role: "3D room you can walk around",
       text: "My own hangout, rebuilt in code. Pull a book off the shelf, put a record on, or play my games on the arcade machine.",
-      demo: { img: "basement.jpg", mini: "basement-mini.mp4", full: "basement-full.mp4", label: "Watch the tour" } },
+      demo: { img: "basement.jpg", mini: "basement-mini.mp4", full: "basement-trailer.mp4", label: "Watch the trailer" } },
     { sym: "trackz", title: "Trackz", role: "Browser game", short: true,
       text: "Pick a song and run it. Every obstacle lands on the beat, across five pixel-art worlds.",
       demo: { img: "trackz.jpg", mini: "trackz-mini.mp4", href: "game/index.html", label: "Play the game" } },
