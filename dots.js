@@ -15,7 +15,7 @@
     root.classList.add('no-dots'); root.classList.remove('intro');
     $('[data-sym]').forEach(function (e) { var sl = e.querySelector('.st-slot'); if (sl) sl.style.backgroundImage = e.dataset.sym.indexOf('word:') ? 'url(' + src4(e.dataset.sym) + ')' : 'none'; });
   }
-  function src4(id) { return ('assets/dots/' + id + ({ lineup: '.svg', crates: '.svg', basement: '.svg', runlab: '.svg', claude: '.svg' }[id] || '.png')) + '?v=7'; }
+  function src4(id) { return ('assets/dots/' + id + ({ lineup: '.svg', crates: '.svg', basement: '.svg', runlab: '.svg', claude: '.svg' }[id] || '.png')) + '?v=8'; }
   if (!canvas || typeof THREE === 'undefined') { plain(); return; }
 
   /* ---------- stage ---------- */
@@ -66,13 +66,13 @@
     time: { value: 0 }, dpr: { value: 1 }, hh: { value: 0 }, amp: { value: 1 }, dim: { value: 1 },
     wA: { value: 0 }, wB: { value: 0 }, ctrA: { value: new THREE.Vector3() }, ctrB: { value: new THREE.Vector3() },
     sclA: { value: 1 }, sclB: { value: 1 }, dotA: { value: 4 }, dotB: { value: 4 }, ink: { value: new THREE.Vector3(240 / 255, 237 / 255, 232 / 255) }, mono: { value: 0 }, bg: { value: new THREE.Vector3(13 / 255, 13 / 255, 15 / 255) }, beat: { value: 0 }, nA: { value: 0 }, nB: { value: 0 },
-    pour: { value: 0 }, calm: { value: 0 }, nh: { value: 1 }, ring: { value: 1e5 }, ringA: { value: 0 },
+    hA: { value: 0 }, hB: { value: 0 }, flip: { value: 0 }, pour: { value: 0 }, calm: { value: 0 }, nh: { value: 1 }, ring: { value: 1e5 }, ringA: { value: 0 },
     mouse: { value: new THREE.Vector3(0, 0, 0) }, push: { value: new THREE.Vector3(1e5, 1e5, 0) }
   };
   var mat = new THREE.ShaderMaterial({
     transparent: true, depthWrite: false, depthTest: false, uniforms: u,
     vertexShader: [
-      'uniform float time,dpr,hh,amp,dim,wA,wB,sclA,sclB,dotA,dotB,mono,beat,nA,nB,pour,calm,nh,ring,ringA;uniform vec3 ctrA,ctrB,mouse,push,ink,bg;',
+      'uniform float time,dpr,hh,amp,dim,wA,wB,sclA,sclB,dotA,dotB,mono,beat,nA,nB,hA,hB,flip,pour,calm,nh,ring,ringA;uniform vec3 ctrA,ctrB,mouse,push,ink,bg;',
       // With a song on, logos keep their own colors. Plain white marks and lettering take the song's text color,
       // and any dot too close to the background color leans toward the text color so it can still be seen.
       'vec3 keep(vec3 c,float n){float near=1.-smoothstep(.1,.24,distance(c,bg));return mix(c,mix(mix(c,ink,.7*near),ink,n),mono);}',
@@ -96,7 +96,8 @@
       '  float arc=4.*s*(1.-s);p.y+=arc*(40.+kind.z*90.);p.x+=arc*(kind.z-.5)*160.;',
       '  vec4 mv=modelViewMatrix*vec4(p,1.);gl_Position=projectionMatrix*mv;',
       '  float ws=7.*dpr*hh/max(-mv.z,1.);',
-      '  float ss=(dotA*tA.z*a+dotB*tB.z*b)/max(s,.001)*dpr*(900./max(-mv.z,1.));',
+      '  float zA=mix(tA.z,mix(tA.z,1.2-tA.z,flip),hA),zB=mix(tB.z,mix(tB.z,1.2-tB.z,flip),hB);',
+      '  float ss=(dotA*zA*a+dotB*zB*b)/max(s,.001)*dpr*(900./max(-mv.z,1.));',
       '  vec3 sc=(keep(cA,nA)*a+keep(cB,nB)*b)/max(s,.001);ss*=1.+.1*beat;',
       '  vS=mix(ws,ss,s);vP=ceil(vS)+2.;gl_PointSize=vP;',
       '  float fade=1.-smoothstep(2200.,5200.,-mv.z);',
@@ -109,9 +110,9 @@
 
   /* ---------- symbols: sample any picture or word into N dots on a square lattice ---------- */
   var lib = {};
-  // px: the picture is pixel art drawn at px canvas pixels per art pixel, so use exactly one dot per art pixel
-  var pixelArt = { jack: 8 };
-  function sample(cv, px1) {
+  // halftone portraits: one ink color, dot size carries the light
+  var halftone = { face: 1 };
+  function sample(cv, tone) {
     var w = cv.width, h = cv.height, d = cv.getContext('2d').getImageData(0, 0, w, h).data, m = Math.max(w, h);
     function run(step, keep) {
       var out = keep ? [] : 0, half = step / 2, n = 4;
@@ -119,28 +120,28 @@
         var hit = 0, r = 0, gr = 0, bl = 0;
         for (var j = 0; j < n; j++) for (var q = 0; q < n; q++) {
           var px = Math.min(w - 1, (x - half + (q + .5) * step / n) | 0), py = Math.min(h - 1, (y - half + (j + .5) * step / n) | 0), o = (py * w + px) * 4;
-          if (d[o + 3] > 150 && d[o] + d[o + 1] + d[o + 2] > 110) { hit++; r += d[o]; gr += d[o + 1]; bl += d[o + 2]; }
+          if (d[o + 3] > 150 && (tone || d[o] + d[o + 1] + d[o + 2] > 110)) { hit++; r += d[o]; gr += d[o + 1]; bl += d[o + 2]; }
         }
         if (hit < n * n * .34) continue;
         if (!keep) { out++; continue; }
+        if (tone) { out.push([(x - w / 2) / m, -(y - h / 2) / m, .18 + .84 * r / hit / 255, .941, .929, .91]); continue; }
         out.push([(x - w / 2) / m, -(y - h / 2) / m, .55 + .45 * hit / (n * n), r / hit / 255, gr / hit / 255, bl / hit / 255]);
       }
       return out;
     }
     var lo = 1.5, hi = 80;
-    if (px1 && run(px1) <= N) hi = px1;
-    else for (var t = 0; t < 22; t++) { var mid = (lo + hi) / 2; if (run(mid) > N) lo = mid; else hi = mid; }
+    for (var t = 0; t < 22; t++) { var mid = (lo + hi) / 2; if (run(mid) > N) lo = mid; else hi = mid; }
     var p = run(hi, true); p.sort(function (a, b) { return a[0] - b[0] || a[1] - b[1]; });
     // plain = no real color of its own (white marks and lettering)
     var sat = p.reduce(function (t, q) { return t + Math.max(q[3], q[4], q[5]) - Math.min(q[3], q[4], q[5]); }, 0) / p.length;
-    return { p: p, step: hi / m, w: w / m, h: h / m, plain: sat < .12 ? 1 : 0 };
+    return { p: p, step: hi / m, w: w / m, h: h / m, plain: sat < .12 ? 1 : 0, tone: tone ? 1 : 0 };
   }
   function fromImg(id, url) {
     return new Promise(function (res) {
       var im = new Image(); im.onload = function () {
-        var pa = pixelArt[id], s = pa || 720 / Math.max(im.width, im.height), cv = document.createElement('canvas');
+        var s = 720 / Math.max(im.width, im.height), cv = document.createElement('canvas');
         cv.width = Math.round(im.width * s); cv.height = Math.round(im.height * s);
-        var cx = cv.getContext('2d', { willReadFrequently: true }); cx.imageSmoothingEnabled = !pa; cx.drawImage(im, 0, 0, cv.width, cv.height); lib[id] = sample(cv, pa); if (id === 'olered') lib[id].plain = 0; /* a drawn face: inking it would turn it into a negative */ res();
+        var cx = cv.getContext('2d', { willReadFrequently: true }); cx.drawImage(im, 0, 0, cv.width, cv.height); lib[id] = sample(cv, halftone[id]); if (id === 'olered') lib[id].plain = 0; /* a drawn face: inking it would turn it into a negative */ res();
       }; im.onerror = res; im.src = url;
     });
   }
@@ -178,7 +179,7 @@
       var j = Math.floor(i * n / N); if (i && j === Math.floor((i - 1) * n / N)) continue;
       var p = sy.p[j]; t[i * 3] = p[0]; t[i * 3 + 1] = p[1]; t[i * 3 + 2] = p[2]; c[i * 3] = p[3]; c[i * 3 + 1] = p[4]; c[i * 3 + 2] = p[5];
     }
-    at[slot].needsUpdate = ac[slot].needsUpdate = true; S[slot].id = id; S[slot].el = el; S[slot].w = 0; (slot === 'A' ? u.nA : u.nB).value = sy.plain;
+    at[slot].needsUpdate = ac[slot].needsUpdate = true; S[slot].id = id; S[slot].el = el; S[slot].w = 0; (slot === 'A' ? u.nA : u.nB).value = sy.plain; (slot === 'A' ? u.hA : u.hB).value = sy.tone;
   }
 
   /* ---------- scroll → which symbol, how formed ---------- */
@@ -260,6 +261,7 @@
     ti.x += (tone.to[0] - ti.x) * tk; ti.y += (tone.to[1] - ti.y) * tk; ti.z += (tone.to[2] - ti.z) * tk;
     var tb = u.bg.value; tb.x += (tone.bg[0] - tb.x) * tk; tb.y += (tone.bg[1] - tb.y) * tk; tb.z += (tone.bg[2] - tb.z) * tk;
     u.mono.value += (tone.mono - u.mono.value) * tk;
+    u.flip.value += ((lum(tone.to) < lum(tone.bg) ? 1 : 0) - u.flip.value) * tk;
     var b = want(), k = reduced ? 1 : 1 - Math.pow(1 - .085, dt);
     if (b) {
       var s = S.A.id === b.id && S.A.el === b.el ? 'A' : S.B.id === b.id && S.B.el === b.el ? 'B' : null;
@@ -286,6 +288,7 @@
   start();
 
   // Songs recolor the site (script.js calls this): the wave takes the song's text color, logos keep theirs.
+  function lum(c) { return .3 * c[0] + .59 * c[1] + .11 * c[2]; }
   function rgb(hex) { var n = parseInt(hex.slice(1), 16); return [(n >> 16 & 255) / 255, (n >> 8 & 255) / 255, (n & 255) / 255]; }
   var tone = { to: rgb('#F0EDE8'), bg: rgb('#0D0D0F'), mono: 0 };
   window._setDotColor = function (hex) {
