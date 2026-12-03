@@ -15,7 +15,7 @@
     root.classList.add('no-dots'); root.classList.remove('intro');
     $('[data-sym]').forEach(function (e) { var sl = e.querySelector('.st-slot'); if (sl) sl.style.backgroundImage = e.dataset.sym.indexOf('word:') ? 'url(' + src4(e.dataset.sym) + ')' : 'none'; });
   }
-  function src4(id) { return ('assets/dots/' + id + ({ lineup: '.svg', crates: '.svg', basement: '.svg', runlab: '.svg' }[id] || '.png')) + '?v=3'; }
+  function src4(id) { return ('assets/dots/' + id + ({ lineup: '.svg', crates: '.svg', basement: '.svg', runlab: '.svg', claude: '.svg' }[id] || '.png')) + '?v=7'; }
   if (!canvas || typeof THREE === 'undefined') { plain(); return; }
 
   /* ---------- stage ---------- */
@@ -109,7 +109,9 @@
 
   /* ---------- symbols: sample any picture or word into N dots on a square lattice ---------- */
   var lib = {};
-  function sample(cv) {
+  // px: the picture is pixel art drawn at px canvas pixels per art pixel, so use exactly one dot per art pixel
+  var pixelArt = { jack: 8 };
+  function sample(cv, px1) {
     var w = cv.width, h = cv.height, d = cv.getContext('2d').getImageData(0, 0, w, h).data, m = Math.max(w, h);
     function run(step, keep) {
       var out = keep ? [] : 0, half = step / 2, n = 4;
@@ -126,7 +128,8 @@
       return out;
     }
     var lo = 1.5, hi = 80;
-    for (var t = 0; t < 22; t++) { var mid = (lo + hi) / 2; if (run(mid) > N) lo = mid; else hi = mid; }
+    if (px1 && run(px1) <= N) hi = px1;
+    else for (var t = 0; t < 22; t++) { var mid = (lo + hi) / 2; if (run(mid) > N) lo = mid; else hi = mid; }
     var p = run(hi, true); p.sort(function (a, b) { return a[0] - b[0] || a[1] - b[1]; });
     // plain = no real color of its own (white marks and lettering)
     var sat = p.reduce(function (t, q) { return t + Math.max(q[3], q[4], q[5]) - Math.min(q[3], q[4], q[5]); }, 0) / p.length;
@@ -135,9 +138,9 @@
   function fromImg(id, url) {
     return new Promise(function (res) {
       var im = new Image(); im.onload = function () {
-        var s = 720 / Math.max(im.width, im.height), cv = document.createElement('canvas');
+        var pa = pixelArt[id], s = pa || 720 / Math.max(im.width, im.height), cv = document.createElement('canvas');
         cv.width = Math.round(im.width * s); cv.height = Math.round(im.height * s);
-        cv.getContext('2d', { willReadFrequently: true }).drawImage(im, 0, 0, cv.width, cv.height); lib[id] = sample(cv); res();
+        var cx = cv.getContext('2d', { willReadFrequently: true }); cx.imageSmoothingEnabled = !pa; cx.drawImage(im, 0, 0, cv.width, cv.height); lib[id] = sample(cv, pa); if (id === 'olered') lib[id].plain = 0; /* a drawn face: inking it would turn it into a negative */ res();
       }; im.onerror = res; im.src = url;
     });
   }
@@ -192,10 +195,12 @@
     if (rr.top < vh * .7 && rr.bottom > vh * .3) {
       var line = vh * (phone() ? .62 : .5), bd = 1e9;
       rows.forEach(function (w) { var b = w.getBoundingClientRect(), d = Math.abs((b.top + b.bottom) / 2 - line); if (d < bd) { bd = d; on = w; } });
+      if (window._resumePick && window._resumePick()) on = window._resumePick();
       var f = Math.min(clamp((vh * .7 - rr.top) / (vh * .4)), clamp((rr.bottom - vh * .55) / (vh * .3)));
       if (f > .02 && (!best || f > best.f)) best = { id: on.dataset.sym, el: rSlot, f: f }; else on = null;
     }
     rows.forEach(function (w) { w.classList.toggle('on', w === on); });
+    if (window._resumeShow) window._resumeShow(on);
     // phone: the logo sits above the list, so lines fade out before they reach it
     if (phone()) fades.forEach(function (w) { w.style.opacity = clamp((w.getBoundingClientRect().top - vh * .36) / (vh * .09)) * (w.classList.contains('st-row') && w !== on ? .6 : 1); });
     else if (fades[0].style.opacity) fades.forEach(function (w) { w.style.opacity = ''; });

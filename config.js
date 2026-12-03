@@ -303,14 +303,15 @@ const SITE_CONFIG = {
 // demo.full opens the full-screen player; demo.href opens a link. story: opens the detail page for that project.
 SITE_CONFIG.stage = {
   work: [
+    { sym: "uu", title: "University Union", role: "Director of Social Media",
+      text: "One of the biggest student-run entertainment organizations in the country. I lead its social team, and I still go out and shoot.",
+      demo: { img: "uu-ask.jpg", mini: "uu-ask-mini.mp4", full: "uu-ask-full.mp4", label: "Watch the reel", tall: true },
+      story: "UNIVERSITY UNION", storyLabel: "See the growth" },
     { sym: "otn", title: "Loud and Clear", role: "Music journalist",
       text: "A live music show on Orange Television Network. I started on camera, then booked the talent and cut the show as Technical Director. Now I interview the artists on screen.",
       demo: { img: "lac.jpg", mini: "lac-mini.mp4", full: "lac-full.mp4", label: "Watch the interview" },
+      photo: ["assets/resume/otn-camera.webp", "Jack Hicks running a camera at a Loud and Clear shoot"],
       story: "LOUD AND CLEAR", storyLabel: "The full story" },
-    { sym: "uu", title: "University Union", role: "Director of Social Media",
-      text: "One of the biggest student-run entertainment organizations in the country. I lead its social team, and I still go out and shoot.",
-      demo: { img: "uu.jpg", mini: "uu-mini.mp4", full: "uu-full.mp4", label: "Watch the reel", tall: true },
-      story: "UNIVERSITY UNION", storyLabel: "See the growth" },
     { sym: "crown", title: "Uncrowned", role: "Production intern, summer 2026",
       text: "A summer in New York on the Ariel Helwani Show: assets, courtesies, camera work, and weekly air time on Boys in the Back.",
       demo: { img: "unc.jpg", mini: "unc-mini.mp4", full: "unc-full.mp4", label: "Watch the clip" },
@@ -320,11 +321,11 @@ SITE_CONFIG.stage = {
       story: "THE ESPYS", storyLabel: "The full story" },
     { sym: "mh", title: "M&H Inc.", role: "Talent representative", short: true,
       text: "A student-run agency I co-founded with Nehru Madan. We repped Isabella Allon, Otto Awards Song of the Year winner.",
-      demo: { img: "mh.jpg", alt: "Jack Hicks and Nehru Madan at UTA in New York", href: "assets/work/mh-inc/uta-pitch-deck.pdf", label: "See the pitch deck" },
+      demo: { img: "mh-deck.jpg", mini: "mh-deck.mp4", href: "assets/work/mh-inc/uta-pitch-deck.pdf", label: "See the pitch deck" },
       story: "M&H INC.", storyLabel: "The full story" },
     { sym: "dorm", title: "dormTALK", keepCase: true, role: "Co-producer", short: true,
       text: "A podcast filmed in a south campus apartment, plus tinyDORM, our stage for Syracuse student musicians.",
-      demo: { img: "dorm.jpg", alt: "Filming dormTALK in the apartment", href: "https://www.youtube.com/@dormtalk5755", label: "Watch on YouTube" },
+      demo: { img: "dorm-set.jpg", mini: "dorm-mini.mp4", full: "dorm-full.mp4", label: "Watch tinyDORM" },
       story: "dormTALK PODCAST", storyLabel: "The full story" }
   ],
   personal: [
@@ -345,7 +346,20 @@ SITE_CONFIG.stage = {
     { sym: "runlab", title: "Run Lab", role: "Training app", short: true,
       text: "Pulls every run from Strava, works out my paces, plans toward a race, and lines each run up with what I was listening to.",
       demo: { img: "runlab.jpg", alt: "Run Lab's race-time calculator", href: "https://hicksjack14.github.io/run-lab/", label: "Open the app" } }
-  ]
+  ],
+  // The resume's left side: logo on top, then this underneath. Keyed by the row's data-sym.
+  // clip + poster (assets/demos/) loop silently. photos (assets/resume/). tall: upright picture. text: a line or two.
+  resume: {
+    uu: { clip: "uu-ask-mini.mp4", poster: "uu-ask.jpg", tall: true, text: "Asking people at the Involvement Fair who they want to see next. I co-lead content across every platform for a page of more than 12,500 followers." },
+    crown: { photos: [["uncrowned-desk.webp", "Jack Hicks in the Ariel Helwani Show studio"], ["uncrowned-crew.webp", "Jack Hicks with the Boys in the Back crew"]], text: "On air weekly for Boys in the Back, plus shadowing across every department." },
+    espys: { text: "Escorted talent through the whole live broadcast on July 15, 2026, and moved more of them where they needed to be all night. A close look at live TV at full scale." },
+    mh: { clip: "mh-deck.mp4", poster: "mh-deck.jpg", text: "Pitching honestav to UTA in person in New York. I also ran the rollout of three singles for Isabella Allon." },
+    otn: { clip: "lac-mini.mp4", poster: "lac.jpg", text: "Interviews I write myself, 15 to 30 minutes each. Before that I cut two to four cameras live and booked more than 10 artists." },
+    olered: { text: "A five-story music venue and restaurant in Nashville. I guided guests through events and supported artists and VIPs during nights like Spotify House at CMA Fest." },
+    dorm: { clip: "dorm-mini.mp4", poster: "dorm-set.jpg", text: "tinyDORM, our stage for Syracuse student musicians. This one is ÉTN & Friends, May 2024." },
+    syracuse: { text: "The Newhouse School of Public Communications: Television, Radio and Film on the Entertainment Business track, with minors in Business and History." },
+    claude: { badges: [["ai-fluency.webp", "AI Fluency: Framework and foundations", "81080c59d8e20fcc7dda607f29469fe4"], ["claude-101.webp", "Claude 101", "d87f14015d22756d1f3923aa4adf87b5"], ["claude-code-101.webp", "Claude Code 101", "5af755b728ffe8c85a0b3fb7bd252401"]], text: "Tap a badge to verify it." }
+  }
 };
 
 // ── Lineup case study (redesign.js, mountShowcase) ─

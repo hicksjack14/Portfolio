@@ -11,13 +11,13 @@
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://hicksjack14.github.io/Portfolio/" />
   <title>Jack Hicks</title>
-  <link rel="stylesheet" href="styles.css?v=20261203c" />
-  <link rel="stylesheet" href="uu-growth.css?v=20261203c" />
-  <link rel="stylesheet" href="redesign.css?v=20261203c" />
-  <link rel="stylesheet" href="showcase.css?v=20261203c" />
-  <link rel="stylesheet" href="logos.css?v=20261203c" />
-  <link rel="stylesheet" href="soundboard.css?v=20261203c" />
-  <link rel="stylesheet" href="stage.css?v=20261203c" />
+  <link rel="stylesheet" href="styles.css?v=20261203k" />
+  <link rel="stylesheet" href="uu-growth.css?v=20261203k" />
+  <link rel="stylesheet" href="redesign.css?v=20261203k" />
+  <link rel="stylesheet" href="showcase.css?v=20261203k" />
+  <link rel="stylesheet" href="logos.css?v=20261203k" />
+  <link rel="stylesheet" href="soundboard.css?v=20261203k" />
+  <link rel="stylesheet" href="stage.css?v=20261203k" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700;900&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
@@ -111,12 +111,12 @@
     <section class="st-word" id="personal" data-sym="word:PERSONAL|WORK"><div class="st-stick"><h2 class="st-sr">Personal work</h2><div class="st-slot"></div></div></section>
     <div id="personalList"></div>
 
-    <section class="st-piece st-about" id="about" data-sym="jhh"><div class="st-stick">
+    <section class="st-piece st-about" id="about" data-sym="jack"><div class="st-stick">
       <div class="st-slot"></div>
       <div class="st-copy">
         <h2 class="st-title">Hi, I'm Jack</h2>
         <div class="st-who">
-          <img src="assets/profile/profile-photo.webp" alt="Jack Hicks on camera at a Loud and Clear shoot" width="1018" height="1358" loading="lazy" decoding="async" />
+          <img src="assets/profile/headshot.webp" alt="Jack Hicks" width="900" height="1200" loading="lazy" decoding="async" />
           <div class="st-body">
             <p>I'm a senior at Newhouse studying Television, Radio and Film. I grew up playing soccer, singing and beatboxing, and led my school's a cappella group. That curiosity brought me to Syracuse.</p>
             <p>I think perspective and empathy are the most valuable things you can collect, and that music, TV, film, and social media are the best ways to get them.</p>
@@ -126,7 +126,7 @@
     </div></section>
 
     <section class="st-resume" id="resume"><div class="st-grid">
-      <div class="st-side"><div class="st-slot"></div></div>
+      <div class="st-side"><div class="st-slot"></div><div class="st-peeks" id="resumePeeks"></div></div>
       <div class="st-rows">
         <h2 class="st-title">Resume</h2>
         <div class="resume-actions">
@@ -138,15 +138,10 @@
         <div class="st-row" data-sym="espys"><h3>The ESPYs</h3><p>Talent escort, New York</p><span class="st-when">July 2026</span></div>
         <div class="st-row" data-sym="mh"><h3>M&amp;H Inc.</h3><p>Talent representative</p><span class="st-when">Jan to May 2026</span></div>
         <div class="st-row" data-sym="otn"><h3>Orange Television Network</h3><p>Music journalist, Loud and Clear. Before that, Technical Director, talent booker and camera operator.</p><span class="st-when">Jan 2025 to now</span></div>
-        <div class="st-row" data-sym="word:OLE|RED"><h3>Ole Red</h3><p>Host and food runner, Nashville</p><span class="st-when">May to Dec 2025</span></div>
+        <div class="st-row" data-sym="olered"><h3>Ole Red</h3><p>Host and food runner, Nashville</p><span class="st-when">May to Dec 2025</span></div>
         <div class="st-row" data-sym="dorm"><h3 class="st-case">dormTALK</h3><p>Co-producer, podcast</p><span class="st-when">2023 to 2024</span></div>
         <div class="st-row" data-sym="syracuse"><h3>Syracuse University</h3><p>B.S. Television, Radio and Film, Entertainment Business. Minors in Business and History. GPA 3.74, Dean's List.</p><span class="st-when">May 2027</span></div>
-        <div class="st-row st-row--certs" data-sym="academy"><h3>Claude Academy</h3><p>Course badges from Anthropic. Tap one to verify it.</p><span class="st-when">Nov 2026</span>
-          <div class="st-certs">
-            <a href="https://academy.claude.com/verify/81080c59d8e20fcc7dda607f29469fe4" target="_blank" rel="noopener"><img src="assets/certs/ai-fluency.webp" alt="AI Fluency: Framework and foundations, verify this badge" width="440" height="432" loading="lazy" decoding="async" /></a>
-            <a href="https://academy.claude.com/verify/d87f14015d22756d1f3923aa4adf87b5" target="_blank" rel="noopener"><img src="assets/certs/claude-101.webp" alt="Claude 101, verify this badge" width="440" height="432" loading="lazy" decoding="async" /></a>
-            <a href="https://academy.claude.com/verify/5af755b728ffe8c85a0b3fb7bd252401" target="_blank" rel="noopener"><img src="assets/certs/claude-code-101.webp" alt="Claude Code 101, verify this badge" width="440" height="432" loading="lazy" decoding="async" /></a>
-          </div></div>
+        <div class="st-row" data-sym="claude"><h3>Claude Academy</h3><p>Course badges from Anthropic: AI Fluency, Claude 101 and Claude Code 101.</p><span class="st-when">Nov 2026</span></div>
         <p class="st-tools">Also: artist booking, event marketing, podcast production, Adobe Premiere Pro, motion graphics, full-stack app development, Python, HTML and CSS, Claude Code.</p>
       </div>
     </div></section>
@@ -218,14 +213,14 @@
 
   <script src="https://cdn.jsdelivr.net/npm/three@0.134.0/build/three.min.js" integrity="sha384-9EQoUIJYrv09/oYhSxnw1VpLcfPw3BM9dE7+D/3wGUPeLLa7F9Z6OAoD+i/M6FK9" crossorigin="anonymous"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" integrity="sha384-g4NTh/Iv5PPU4xPyhEWqPcwtNXOvdaDI8LLnyYfyNZOjKJeYQyjzQ9X5275eBjpt" crossorigin="anonymous"></script>
-  <script src="config.js?v=20261203c"></script>
-  <script src="uu-growth.js?v=20261203c"></script>
-  <script src="stage.js?v=20261203c"></script>
-  <script src="script.js?v=20261203c"></script>
-  <script src="logos.js?v=20261203c"></script>
-  <script src="redesign.js?v=20261203c"></script>
-  <script src="network.js?v=20261203c"></script>
-  <script src="showcase.js?v=20261203c"></script>
-  <script src="dots.js?v=20261203c"></script>
+  <script src="config.js?v=20261203k"></script>
+  <script src="uu-growth.js?v=20261203k"></script>
+  <script src="stage.js?v=20261203k"></script>
+  <script src="script.js?v=20261203k"></script>
+  <script src="logos.js?v=20261203k"></script>
+  <script src="redesign.js?v=20261203k"></script>
+  <script src="network.js?v=20261203k"></script>
+  <script src="showcase.js?v=20261203k"></script>
+  <script src="dots.js?v=20261203k"></script>
 </body>
 </html>

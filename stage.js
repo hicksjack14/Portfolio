@@ -72,6 +72,10 @@
       b.addEventListener('click', function () { if (window.openStory) window.openStory(p.story, b); });
       (p.demo ? act : copy).appendChild(b);
     }
+    if (p.photo) {
+      var ph = el('img', 'st-photo'); ph.src = p.photo[0]; ph.alt = p.photo[1]; ph.loading = 'lazy'; ph.decoding = 'async';
+      act.classList.add('st-act--photo'); act.appendChild(ph);
+    }
     if (p.demo) copy.appendChild(act);
     stick.appendChild(copy); a.appendChild(stick);
     return a;
@@ -82,6 +86,54 @@
   }
   list('workList', cfg.work, 0);
   list('personalList', cfg.personal, 1);
+
+  /* ---------- resume: the row you point at (or scroll to) owns the left side, logo on top and its media below ---------- */
+  var rows = [].slice.call(document.querySelectorAll('.st-row')), host = document.getElementById('resumePeeks'), picked = null, pickedAt = 0, shown = null, peeks = {};
+  function peek(sym, r) {
+    var box = el('div', 'st-peek' + (r.tall ? ' st-peek--tall' : '') + (r.photos && r.photos.length > 1 ? ' st-peek--two' : '') + (r.clip || r.photos || r.badges ? '' : ' st-peek--text'));
+    box.inert = true;
+    if (r.clip) {
+      var v = el('video'); v.muted = v.loop = v.playsInline = true; v.setAttribute('muted', ''); v.setAttribute('playsinline', '');
+      v.preload = 'none'; v.poster = DEMOS + r.poster; v.dataset.src = DEMOS + r.clip; v.tabIndex = -1; v.setAttribute('aria-hidden', 'true'); box.appendChild(v);
+    }
+    (r.photos || []).forEach(function (p) { var m = el('img'); m.src = 'assets/resume/' + p[0]; m.alt = p[1]; m.loading = 'lazy'; m.decoding = 'async'; box.appendChild(m); });
+    if (r.badges) {
+      var g = el('div', 'st-certs');
+      r.badges.forEach(function (b) {
+        var a = el('a'); a.href = 'https://academy.claude.com/verify/' + b[2]; a.target = '_blank'; a.rel = 'noopener';
+        var m = el('img'); m.src = 'assets/certs/' + b[0]; m.alt = b[1] + ', verify this badge'; m.width = 440; m.height = 432; m.loading = 'lazy'; a.appendChild(m); g.appendChild(a);
+      });
+      box.appendChild(g);
+    }
+    if (r.text) box.appendChild(el('p', null, r.text));
+    host.appendChild(box); peeks[sym] = box;
+  }
+  if (host) Object.keys(cfg.resume || {}).forEach(function (k) { peek(k, cfg.resume[k]); });
+  function showRow(row) {
+    if (row === shown) return; shown = row;
+    Object.keys(peeks).forEach(function (k) {
+      var b = peeks[k], on = !!row && row.dataset.sym === k, v = b.querySelector('video');
+      b.classList.toggle('on', on); b.inert = !on;
+      if (!v) return;
+      if (!on) { v.pause(); return; }
+      if (!v.src) v.src = v.dataset.src;
+      if (!reduced) { var p = v.play(); if (p) p.catch(function () {}); }
+    });
+  }
+  function pick(row) {
+    picked = row; pickedAt = scrollY;
+    if (document.documentElement.classList.contains('no-dots')) { rows.forEach(function (w) { w.classList.toggle('on', w === row); }); showRow(row); }
+  }
+  // a pick lasts until you point at another row or scroll on, so you can move across to the badges
+  window._resumePick = function () { if (picked && Math.abs(scrollY - pickedAt) > 140) picked = null; return picked; };
+  window._resumeShow = showRow;
+  rows.forEach(function (w) {
+    w.tabIndex = 0;
+    w.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') pick(w); });
+    w.addEventListener('pointermove', function (e) { if (e.pointerType === 'mouse' && picked !== w) pick(w); });
+    w.addEventListener('focus', function () { if (w.matches(':focus-visible')) pick(w); });
+    w.addEventListener('click', function () { pick(w); });
+  });
 
   /* ---------- full-screen player: the small demo grows into it ---------- */
   var player = document.getElementById('demoPlayer'), pv = player && player.querySelector('video'), from = null;
