@@ -354,10 +354,9 @@
     if (panelOpener) { panelOpener.focus({ preventScroll: true }); panelOpener = null; }
   }
 
-  // Opens a detail page by project title, or the Crates / Daily Dig page. Called by stage.js.
+  // Opens a detail page by project title, or the Crates page. Called by stage.js.
   window.openStory = function (key, opener) {
     if (key === 'crates') openCratesPanel();
-    else if (key === 'dig') openDubstamperPanel();
     else {
       var i = SITE_CONFIG.projects.findIndex(function (p) { return p.title === key; });
       if (i < 0) return;
@@ -373,120 +372,8 @@
     if (e.key === 'Escape' && panelOpen) closePanel();
   });
 
-  // ── DUBSTAMPER PANEL ──────────────────────────────────────
-  function buildDubstamperPanel() {
-    var panel = document.createElement('div');
-    panel.className = 'project-panel dubstamper-panel';
-    panel.id = 'panel-dubstamper';
-
-    var posts = (SITE_CONFIG.dubstamper && SITE_CONFIG.dubstamper.posts) || [];
-
-    var stampsHTML = posts.map(function (p, i) {
-      return '<div class="ds-stamp" data-stamp-idx="' + i + '">' +
-        '<img class="ds-stamp-art" src="" alt="' + p.artist + '" data-artist="' + p.artist + '" data-title="' + p.title + '" />' +
-        '<div class="ds-stamp-info">' +
-          '<div class="ds-stamp-artist">' + p.artist + '</div>' +
-          '<div class="ds-stamp-title">' + p.title + '</div>' +
-          '<div class="ds-stamp-date">' + p.date + '</div>' +
-        '</div>' +
-      '</div>';
-    }).join('');
-
-    var topbarHTML =
-      '<div class="panel-topbar">' +
-        '<button class="panel-back-btn" id="dubPanelBackBtn">' +
-          '<span class="panel-back-arrow">←</span> Back' +
-        '</button>' +
-        '<span class="panel-topbar-title">The Daily Dig</span>' +
-        '<span style="width:60px"></span>' +
-      '</div>';
-
-    var missionHTML =
-      '<div class="ds-mission">' +
-        '<div class="ds-mission-left">' +
-          '<div class="ds-eyebrow">THE DAILY DIG</div>' +
-          '<h2 class="ds-headline">The stamp.</h2>' +
-          '<p class="ds-body">Most people scroll past great music without ever knowing the story behind it. The Daily Dig exists to change that. One song, one story, every day. Real history, real context, no filler.</p>' +
-          '<p class="ds-body">The bigger goal: prove that AI does not have to mean low-effort content. Every video is built using Remotion and Claude. I create the creative vision, Claude goes out and achieves it. Each video is a marker for how good AI video creation is getting. Every single one is better than the last.</p>' +
-          '<p class="ds-body">Replacing brainrot with something worth your time. That is the mission.</p>' +
-          '<div class="ds-tech-row">' +
-            '<span class="ds-tech-tag">REMOTION</span>' +
-            '<span class="ds-tech-x">×</span>' +
-            '<span class="ds-tech-tag">CLAUDE</span>' +
-          '</div>' +
-          '<a class="ds-ig-btn" href="https://www.instagram.com/dubstamper/" target="_blank" rel="noopener">↗ @dubstamper on Instagram</a>' +
-        '</div>' +
-        '<div class="ds-mission-right">' +
-          '<video class="ds-logo" autoplay loop muted playsinline>' +
-            '<source src="assets/dubstamper-logo.mp4" type="video/mp4"><source src="assets/dubstamper-logo.webm" type="video/webm">' +
-          '</video>' +
-        '</div>' +
-      '</div>';
-
-    var archiveHTML =
-      '<div class="ds-archive">' +
-        '<div class="panel-label">The Archive</div>' +
-        '<div class="ds-stamps-grid">' + stampsHTML + '</div>' +
-      '</div>';
-
-    var suggestHTML =
-      '<div class="ds-suggest">' +
-        '<div class="panel-label">Suggest a Song</div>' +
-        '<p class="ds-suggest-sub">Got a song with a story worth telling? Drop it here.</p>' +
-        '<form class="ds-form" action="https://formsubmit.co/hicksjack14@gmail.com" method="POST" target="_blank">' +
-          '<input type="hidden" name="_subject" value="Daily Dig Song Suggestion" />' +
-          '<input type="hidden" name="_captcha" value="false" />' +
-          '<input class="ds-input" type="text" name="suggestion" placeholder="Artist, song title" required />' +
-          '<button class="ds-submit" type="submit">SEND IT</button>' +
-        '</form>' +
-      '</div>';
-
-    panel.innerHTML = '<div class="panel-canvas"></div>' + topbarHTML +
-      '<div class="panel-scroll">' +
-        missionHTML +
-        archiveHTML +
-        suggestHTML +
-      '</div>';
-
-    return panel;
-  }
-
-  function openDubstamperPanel() {
-    if (currentPanel) { currentPanel.remove(); currentPanel = null; }
-
-    var panel = buildDubstamperPanel();
-    document.body.appendChild(panel);
-    currentPanel = panel;
-    panelOpen = true;
-    document.body.style.overflow = 'hidden';
-    panel.classList.add('is-open');
-
-    initPanelDotWave(panel);
-
-    if (typeof gsap !== 'undefined') {
-      gsap.fromTo(panel, { x: '100%' }, { x: '0%', duration: 0.5, ease: 'power3.out' });
-    }
-
-    panel.querySelector('#dubPanelBackBtn').addEventListener('click', closePanel);
-
-    // Fetch album art from iTunes API (external URLs, no repo storage)
-    panel.querySelectorAll('.ds-stamp-art').forEach(function (img) {
-      var artist = img.getAttribute('data-artist');
-      var title  = img.getAttribute('data-title');
-      var query  = encodeURIComponent(artist + ' ' + title);
-      fetch('https://itunes.apple.com/search?term=' + query + '&entity=song&limit=1')
-        .then(function (r) { return r.json(); })
-        .then(function (data) {
-          if (data.results && data.results[0]) {
-            img.src = data.results[0].artworkUrl100.replace('100x100', '400x400');
-          }
-        })
-        .catch(function () {});
-    });
-  }
-
   // ── CRATES PANEL ──────────────────────────────────────────
-  // Album art comes live from the iTunes API (same approach as Dubstamper).
+  // Album art comes live from the iTunes API .
   // All panel text comes from SITE_CONFIG.crates (my own content), never user input.
   function fetchAlbumArt(query, size, cb) {
     fetch('https://itunes.apple.com/search?term=' + encodeURIComponent(query) + '&entity=album&limit=1')

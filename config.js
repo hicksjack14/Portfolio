@@ -18,22 +18,6 @@ const SITE_CONFIG = {
   location: "36.0334° N, 86.7825° W",
   timeZone: "America/New_York",
 
-  // ── Dubstamper ────────────────────────────────────────────
-  dubstamper: {
-    posts: [
-      { artist: "DMX",           title: "Ruff Ryders' Anthem", date: "APR 27, 2026" },
-      { artist: "DAVID BOWIE",   title: "Starman",             date: "APR 27, 2026" },
-      { artist: "DRAKE",         title: "Views",               date: "APR 29, 2026" },
-      { artist: "MICHAEL JACKSON", title: "Beat It",           date: "APR 30, 2026" },
-      { artist: "JOHNNY CASH",   title: "I Walk the Line",     date: "MAY 1, 2026"  },
-      { artist: "MOBB DEEP",     title: "Blood Money",         date: "MAY 2, 2026"  },
-      { artist: "KENDRICK LAMAR", title: "6:16 in LA",          date: "MAY 3, 2026"  },
-      { artist: "CSNY",           title: "Ohio",                date: "MAY 4, 2026"  },
-      { artist: "RED HOT CHILI PEPPERS", title: "Arcadium Stadium", date: "MAY 9, 2026"  },
-      { artist: "JIMI HENDRIX",   title: "Are You Experienced?", date: "MAY 12, 2026" }
-    ]
-  },
-
   // ── Crates ────────────────────────────────────────────────
   crates: {
     url: "https://crates-chi.vercel.app",
@@ -321,7 +305,7 @@ SITE_CONFIG.stage = {
   work: [
     { sym: "otn", title: "Loud and Clear", role: "Technical Director and music journalist",
       text: "A live music show on Orange Television Network. I started on camera. Now I cut the live show, book the talent, and interview the artists.",
-      demo: { img: "lac.jpg", alt: "The Loud and Clear crew on the stage", href: "https://www.youtube.com/channel/UCrqsGFd3t6BhNosyUm_HU2Q", label: "Watch on YouTube" },
+      demo: { img: "lac.jpg", mini: "lac-mini.mp4", full: "lac-full.mp4", label: "Watch the interview" },
       story: "LOUD AND CLEAR", storyLabel: "The full story" },
     { sym: "uu", title: "University Union", role: "Director of Social Media",
       text: "One of the biggest student-run entertainment organizations in the country. I lead its social team, and I still go out and shoot.",
@@ -360,11 +344,7 @@ SITE_CONFIG.stage = {
       demo: { img: "trackz.jpg", mini: "trackz-mini.mp4", href: "game/index.html", label: "Play the game" } },
     { sym: "runlab", title: "Run Lab", role: "Training app", short: true,
       text: "Pulls every run from Strava, works out my paces, plans toward a race, and lines each run up with what I was listening to.",
-      demo: { img: "runlab.jpg", alt: "Run Lab's race-time calculator", href: "https://hicksjack14.github.io/run-lab/", label: "Open the app" } },
-    { sym: "dig", title: "The Daily Dig", role: "Music show, @dubstamper", short: true,
-      text: "One song a day: what it means, how it was made, and why it matters.",
-      demo: { img: "dig.jpg", mini: "dig-mini.mp4", href: "https://www.instagram.com/dubstamper/", label: "Watch on Instagram" },
-      story: "dig", storyLabel: "About the show" }
+      demo: { img: "runlab.jpg", alt: "Run Lab's race-time calculator", href: "https://hicksjack14.github.io/run-lab/", label: "Open the app" } }
   ]
 };
 
