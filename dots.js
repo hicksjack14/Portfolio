@@ -12,7 +12,7 @@
   var root = document.documentElement;
   // No WebGL: show each symbol as a plain picture instead (stage.css)
   function plain() {
-    root.classList.add('no-dots');
+    root.classList.add('no-dots'); root.classList.remove('intro');
     $('[data-sym]').forEach(function (e) { var sl = e.querySelector('.st-slot'); if (sl) sl.style.backgroundImage = e.dataset.sym.indexOf('word:') ? 'url(' + src4(e.dataset.sym) + ')' : 'none'; });
   }
   function src4(id) { return ('assets/dots/' + id + ({ lineup: '.svg', crates: '.svg', basement: '.svg', runlab: '.svg' }[id] || '.png')) + '?v=3'; }
@@ -66,12 +66,13 @@
     time: { value: 0 }, dpr: { value: 1 }, hh: { value: 0 }, amp: { value: 1 }, dim: { value: 1 },
     wA: { value: 0 }, wB: { value: 0 }, ctrA: { value: new THREE.Vector3() }, ctrB: { value: new THREE.Vector3() },
     sclA: { value: 1 }, sclB: { value: 1 }, dotA: { value: 4 }, dotB: { value: 4 }, ink: { value: new THREE.Vector3(240 / 255, 237 / 255, 232 / 255) }, mono: { value: 0 }, bg: { value: new THREE.Vector3(13 / 255, 13 / 255, 15 / 255) }, beat: { value: 0 }, nA: { value: 0 }, nB: { value: 0 },
+    pour: { value: 0 }, calm: { value: 0 }, nh: { value: 1 }, ring: { value: 1e5 }, ringA: { value: 0 },
     mouse: { value: new THREE.Vector3(0, 0, 0) }, push: { value: new THREE.Vector3(1e5, 1e5, 0) }
   };
   var mat = new THREE.ShaderMaterial({
     transparent: true, depthWrite: false, depthTest: false, uniforms: u,
     vertexShader: [
-      'uniform float time,dpr,hh,amp,dim,wA,wB,sclA,sclB,dotA,dotB,mono,beat,nA,nB;uniform vec3 ctrA,ctrB,mouse,push,ink,bg;',
+      'uniform float time,dpr,hh,amp,dim,wA,wB,sclA,sclB,dotA,dotB,mono,beat,nA,nB,pour,calm,nh,ring,ringA;uniform vec3 ctrA,ctrB,mouse,push,ink,bg;',
       // With a song on, logos keep their own colors. Plain white marks and lettering take the song's text color,
       // and any dot too close to the background color leans toward the text color so it can still be seen.
       'vec3 keep(vec3 c,float n){float near=1.-smoothstep(.1,.24,distance(c,bg));return mix(c,mix(mix(c,ink,.7*near),ink,n),mono);}',
@@ -79,14 +80,19 @@
       // each dot has its own start time: a crest that runs along the symbol, plus a little noise
       'float go(float w,vec3 t){float d=clamp((t.x+.5)*.38+(.5-t.y)*.12+kind.z*.22,0.,.62);return smoothstep(0.,1.,clamp((w*1.62-d),0.,1.));}',
       'vec3 at(vec3 t,vec3 c,float s){vec3 p=c+vec3(t.xy*s,0.);',
-      '  float r=sin(time*.3+t.x*5.)+sin(time*.22-t.y*4.);p.z+=r*(11.+42.*beat);p.xy=c.xy+(p.xy-c.xy)*(1.+.035*beat);',
-      '  vec2 dm=p.xy-push.xy;float q=exp(-dot(dm,dm)/(push.z*push.z+1.))*step(1.,push.z);p.xy+=normalize(dm+.001)*q*46.;p.z+=q*120.;return p;}',
+      '  float r=sin(time*.3+t.x*5.)+sin(time*.22-t.y*4.);p.z+=r*(11.+42.*beat)*(1.-calm);p.xy=c.xy+(p.xy-c.xy)*(1.+.035*beat);',
+      '  vec2 dm=p.xy-push.xy;float q=exp(-dot(dm,dm)/(push.z*push.z+1.))*step(1.,push.z)*(1.-calm);p.xy+=normalize(dm+.001)*q*46.;p.z+=q*120.;return p;}',
       'void main(){',
       '  float h=(sin((home.z+time)*.3)*50.+sin((home.w+time)*.5)*50.)*amp;',
       '  vec3 w=vec3(home.x,h,home.y);vec2 rd=w.xz-mouse.xy;w.y+=exp(-dot(rd,rd)/270400.)*110.*mouse.z;',
+      // opening: one ring runs out from under the name, lifting the floor and switching it on as it passes
+      '  float rr=length(home.xy-vec2(0.,320.)),re=(rr-ring)/190.;w.y+=exp(-re*re)*ringA;float lit=1.-smoothstep(ring-260.,ring+160.,rr);',
       '  float okA=kind.x*step(.001,tA.z),okB=kind.x*step(.001,tB.z);',
-      '  float a=go(wA,tA)*okA,b=go(wB,tB)*okB;float s=a+b;if(s>1.){a/=s;b/=s;s=1.;}',
-      '  vec3 p=w*(1.-s)+at(tA,ctrA,sclA)*a+at(tB,ctrB,sclB)*b;',
+      '  float a=go(wA,tA)*okA,b=go(wB,tB)*okB;vec3 pA=at(tA,ctrA,sclA);',
+      // opening: the name lets go (bottom of each letter first), drops to the floor, then runs out to its place in the wave
+      '  float pp=clamp(pour*1.5-kind.z*.32-clamp(tA.y/nh+.5,0.,1.)*.18,0.,1.),fl=min(pp/.4,1.),sp=smoothstep(.36,1.,pp);fl*=fl;',
+      '  pA.y=mix(pA.y,6.,fl);pA.x+=(fract(kind.z*37.)-.5)*60.*fl;pA.z+=(fract(kind.z*91.)-.5)*150.*fl;a*=1.-sp;float s=a+b;if(s>1.){a/=s;b/=s;s=1.;}',
+      '  vec3 p=w*(1.-s)+pA*a+at(tB,ctrB,sclB)*b;',
       '  float arc=4.*s*(1.-s);p.y+=arc*(40.+kind.z*90.);p.x+=arc*(kind.z-.5)*160.;',
       '  vec4 mv=modelViewMatrix*vec4(p,1.);gl_Position=projectionMatrix*mv;',
       '  float ws=7.*dpr*hh/max(-mv.z,1.);',
@@ -94,7 +100,7 @@
       '  vec3 sc=(keep(cA,nA)*a+keep(cB,nB)*b)/max(s,.001);ss*=1.+.1*beat;',
       '  vS=mix(ws,ss,s);vP=ceil(vS)+2.;gl_PointSize=vP;',
       '  float fade=1.-smoothstep(2200.,5200.,-mv.z);',
-      '  float wa=.45*fade*mix(kind.y,1.,smoothstep(0.,.1,s))*mix(1.,dim,1.-s);',
+      '  float wa=.45*fade*mix(kind.y,1.,smoothstep(0.,.1,s))*mix(1.,dim,1.-s)*lit;',
       '  vC=vec4(mix(ink,sc,smoothstep(.15,.8,s)),mix(wa,1.,smoothstep(.1,.9,s)));',
       '}'].join('\n'),
     fragmentShader: 'varying vec4 vC;varying float vS,vP;void main(){vec2 q=clamp(vS*.5+.5-abs(gl_PointCoord-.5)*vP,0.,1.);gl_FragColor=vec4(vC.rgb,vC.a*q.x*q.y);}'
@@ -144,6 +150,17 @@
     lines.forEach(function (l, i) { c.fillText(l, cv.width / 2 + 4, i * 246 + 216); });
     lib[id] = sample(cv);
   }
+  // The hero name, drawn exactly where the real heading sits so dots and letters line up
+  function fromName(el, range) {
+    var cs = getComputedStyle(el), fs = parseFloat(cs.fontSize), r = range.getBoundingClientRect(), k = Math.min(4, 2400 / r.width);
+    var cv = document.createElement('canvas'), c = cv.getContext('2d', { willReadFrequently: true });
+    cv.width = Math.round(r.width * k); cv.height = Math.round(r.height * k);
+    c.font = cs.fontWeight + ' ' + fs * k + 'px "Barlow Condensed"'; c.fillStyle = cs.color; c.textBaseline = 'alphabetic';
+    var ls = parseFloat(cs.letterSpacing) || 0, x = 0, y = c.measureText('J').fontBoundingBoxAscent;
+    if ('letterSpacing' in c) { c.letterSpacing = ls * k + 'px'; c.fillText(range.toString(), 0, y); }
+    else range.toString().split('').forEach(function (ch) { c.fillText(ch, x, y); x += c.measureText(ch).width + ls * k; });
+    lib.name = sample(cv);
+  }
   var ids = Array.from(new Set($('[data-sym]').map(function (e) { return e.dataset.sym; })));
   var ready = document.fonts.load('900 100px "Barlow Condensed"', 'WORK').catch(function () {}).then(function () {
     return Promise.all(ids.map(function (id) { return id.indexOf('word:') ? fromImg(id, src4(id)) : (fromWord(id), 0); }));
@@ -191,6 +208,34 @@
     us.value = px * K; ud.value = Math.max(1.5, sy.step * px * .84);
   }
 
+  /* ---------- opening: dots build JACK HICKS, the letters turn solid, the dots pour off into the wave ---------- */
+  var T = { rise: 200, set: 1750, pour: 2450, end: 4350 }; // ms
+  var intro = null;
+  function show(step) { if (step === 'name') root.classList.add('intro-name'); else root.classList.remove('intro', 'intro-name'); }
+  function beginIntro() {
+    if (!root.classList.contains('intro')) return;
+    var h = document.getElementById('landingName'), rg = document.createRange(); rg.selectNodeContents(h);
+    if (scrollY > 10) { endIntro(); return; }
+    fromName(h, rg); load('A', 'name', rg); S.A.w = 1; u.nh.value = lib.name.h;
+    intro = { t: 0, fast: 1 }; u.ring.value = -600; clearTimeout(window._introSafe);
+    ['wheel', 'touchmove', 'keydown', 'pointerdown', 'scroll'].forEach(function (e) { addEventListener(e, skip, { passive: true }); });
+  }
+  function skip() { if (!intro || intro.fast > 1) return; intro.fast = 3; intro.t = Math.max(intro.t, T.set + 350); show('done'); }
+  function endIntro() {
+    intro = null; S.A.id = S.A.el = null; S.A.w = 0; u.pour.value = u.calm.value = u.ringA.value = 0; u.ring.value = 1e5; show('done');
+    ['wheel', 'touchmove', 'keydown', 'pointerdown', 'scroll'].forEach(function (e) { removeEventListener(e, skip); });
+  }
+  function stepIntro(ms) {
+    var i = intro, t = i.t += ms * i.fast, p;
+    S.A.w = 1; u.calm.value = 1;
+    p = clamp((t - T.rise) / 1350); u.wA.value = 1 - Math.pow(1 - p, 1.7);
+    if (t > T.set) show('name');
+    if (t > T.pour) { show('done'); u.pour.value = (t - T.pour) / (T.end - T.pour); }
+    p = clamp((t - T.pour - 430) / (T.end - T.pour - 430)); // ring starts when the first dots land
+    u.ring.value = -600 + 6400 * (1 - Math.pow(1 - p, 2)); u.ringA.value = p > 0 ? 130 * (1 - p) : 0;
+    if (t >= T.end) endIntro();
+  }
+
   /* ---------- pointer ---------- */
   var ray = new THREE.Raycaster(), floor = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), nd = new THREE.Vector2(), hit = new THREE.Vector3(), on = 0, pt = null;
   if (matchMedia('(hover:hover)').matches && !reduced) {
@@ -213,12 +258,13 @@
     var b = want(), k = reduced ? 1 : 1 - Math.pow(1 - .085, dt);
     if (b) {
       var s = S.A.id === b.id && S.A.el === b.el ? 'A' : S.B.id === b.id && S.B.el === b.el ? 'B' : null;
-      if (!s) { var c = S.A.w <= S.B.w ? 'A' : 'B'; if (S[c].w < .04 || reduced) { load(c, b.id, b.el); s = c; } }
+      if (!s) { var c = !intro && S.A.w <= S.B.w ? 'A' : 'B'; if (S[c].w < .04 || reduced) { load(c, b.id, b.el); s = c; } }
       ['A', 'B'].forEach(function (n) { var g = n === s ? ease(b.f) : 0; S[n].w += (g - S[n].w) * (n === s ? k : Math.min(1, k * 1.35)); });
     } else { S.A.w += -S.A.w * k; S.B.w += -S.B.w * k; }
     place('A', u.ctrA, u.sclA, u.dotA); place('B', u.ctrB, u.sclB, u.dotB);
     u.wA.value = S.A.w; u.wB.value = S.B.w;
-    var m = Math.max(S.A.w, S.B.w); u.dim.value = 1 - .3 * m;
+    if (intro) stepIntro(dt * 16.67);
+    var m = intro ? S.B.w : Math.max(S.A.w, S.B.w); u.dim.value = 1 - .3 * m;
     var bt = window._beat; u.beat.value = bt && !reduced ? bt.swell * (.55 + .6 * bt.level) : 0; u.amp.value = 1 + (bt && !reduced ? .55 * bt.swell + .25 * bt.level : 0); // the wave swells with the song
     u.dpr.value = renderer.getPixelRatio(); u.hh.value = H / 2;
     if (!reduced) u.time.value += .1 * dt;
@@ -230,6 +276,7 @@
   function stop() { cancelAnimationFrame(raf); raf = null; }
   document.addEventListener('visibilitychange', function () { document.hidden ? stop() : start(); });
   addEventListener('resize', size);
+  document.fonts.load('900 100px "Barlow Condensed"', 'JACK HICKS').catch(function () {}).then(beginIntro);
   ready.then(function () { document.documentElement.dataset.dots = 'ready'; });
   start();
 

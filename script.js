@@ -571,11 +571,7 @@
       nameEl.textContent = fullName;
     });
 
-    startIdleScramble();
-    setTimeout(function () {
-      isHovering = true;
-      resolveToName();
-    }, 1000);
+    // The opening is now the dots (dots.js); the scramble only plays on hover
   }
 
   // ── 16. DOWNLOAD WIDGET ───────────────────────────────────

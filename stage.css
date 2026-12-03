@@ -338,3 +338,10 @@ body{-webkit-text-size-adjust:100%}
 }
 @media (max-height:560px){.st-piece{height:auto}.st-piece .st-stick{position:static;height:auto;min-height:100svh}}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}#stage *,.site-nav *{transition:none!important;animation:none!important}}
+
+/* Opening: the page waits in black while the dots build the name (dots.js), then the letters and the rest fade in */
+.landing-name{transition:opacity .55s ease,color .45s ease}
+#landing>:not(.landing-center),.rights-note{transition:opacity .7s ease}
+.landing-roles,.landing-social-icons{transition:opacity .7s ease .75s}
+.intro .landing-name,.intro #landing>:not(.landing-center),.intro .landing-roles,.intro .landing-social-icons,.intro .site-nav,.intro .rights-note{opacity:0!important;pointer-events:none}
+.intro.intro-name .landing-name{opacity:1!important}
