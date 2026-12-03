@@ -15,7 +15,7 @@
   function initRoles() {
     var node = document.getElementById('rolesText');
     if (!node) return;
-    var roles = ['PRODUCER', 'TECHNICAL DIRECTOR', 'BUILDER', 'STORYTELLER'];
+    var roles = ['PRODUCER', 'MUSIC JOURNALIST', 'BUILDER', 'STORYTELLER'];
     var GLYPHS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
     var i = 0, busy = false;
     node.textContent = roles[0];

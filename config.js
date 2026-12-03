@@ -121,8 +121,8 @@ const SITE_CONFIG = {
     {
       id: 2,
       title: "LOUD AND CLEAR",
-      role: "TECHNICAL DIRECTOR / MUSIC JOURNALIST",
-      roleShort: "TD / MUSIC JOURNALIST",
+      role: "MUSIC JOURNALIST",
+      roleShort: "MUSIC JOURNALIST",
       type: "ORANGE TELEVISION NETWORK",
       medium: "LIVE PRODUCTION",
       year: "CURRENT",
@@ -136,9 +136,9 @@ const SITE_CONFIG = {
         accentRgb: "124, 58, 237",
         dates: "Jan 2025 to Present",
         location: "Syracuse, NY",
-        description: "I started on Loud and Clear as a camera operator. By my second semester I was running day of show, and now I serve as Technical Director and talent booker for the production on Orange Television Network. I also serve as the show's music journalist: I write my own questions and interview the talent for 15 to 30 minutes, and those interviews run in the same episodes as the performances. I hope to step into the EP role next semester. This show taught me what patience in production actually looks like. I did A&R research to fully lock in our shoot schedule, and helped my colleague Kyra Rubenstein learn the ropes behind talent booking and day of show managing. She has blossomed into booking artists on her own. I sit at the switcher during live shoots, cutting between 2 to 4 camera feeds in real time. Every episode, start to finish.",
+        description: "I started on Loud and Clear as a camera operator. By my second semester I was running day of show, and from there I became Technical Director and talent booker for the production on Orange Television Network. Now I am the show's music journalist: I write my own questions and interview the talent for 15 to 30 minutes, and those interviews run in the same episodes as the performances. I hope to step into the EP role next semester. This show taught me what patience in production actually looks like. I did A&R research to fully lock in our shoot schedule, and helped my colleague Kyra Rubenstein learn the ropes behind talent booking and day of show managing. She has blossomed into booking artists on her own. As Technical Director I sat at the switcher during live shoots, cutting between 2 to 4 camera feeds in real time.",
         bullets: [
-          "Progressed from camera operator to day of show manager to Technical Director and Talent Booker",
+          "Progressed from camera operator to day of show manager to Technical Director and Talent Booker, and now music journalist",
           "Conducted A&R research to identify and fully book out the semester shoot schedule",
           "Interview the talent as the show's music journalist, writing my own questions for 15 to 30 minute conversations that run alongside the performances",
           "Mentored colleague Kyra Rubenstein in talent booking and day of show management",
@@ -303,8 +303,8 @@ const SITE_CONFIG = {
 // demo.full opens the full-screen player; demo.href opens a link. story: opens the detail page for that project.
 SITE_CONFIG.stage = {
   work: [
-    { sym: "otn", title: "Loud and Clear", role: "Technical Director and music journalist",
-      text: "A live music show on Orange Television Network. I started on camera. Now I cut the live show, book the talent, and interview the artists.",
+    { sym: "otn", title: "Loud and Clear", role: "Music journalist",
+      text: "A live music show on Orange Television Network. I started on camera, then booked the talent and cut the show as Technical Director. Now I interview the artists on screen.",
       demo: { img: "lac.jpg", mini: "lac-mini.mp4", full: "lac-full.mp4", label: "Watch the interview" },
       story: "LOUD AND CLEAR", storyLabel: "The full story" },
     { sym: "uu", title: "University Union", role: "Director of Social Media",
