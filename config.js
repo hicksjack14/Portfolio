@@ -274,13 +274,13 @@ const SITE_CONFIG = {
       detail: {
         accent: "#3B82F6",
         accentRgb: "59, 130, 246",
-        dates: "Jan 2026 to Present",
+        dates: "Jan 2026 to May 2026",
         location: "Syracuse, NY",
-        description: "Co-founded with Nehru Madan through TRF 430, M&H Inc. is a student-run talent agency built around one idea: give artists what they need to move, and then get out of the way. Our client, Isabella Allon, won Song of the Year at the Otto Awards, shot a music video for her upcoming release, and on April 25th opened for West 22nd, a band with nearly one million monthly listeners on Spotify. Since we started working with her, she has grown by over 1,500 monthly listeners. We help develop her creative vision, connect her to real opportunities, and make sure she stays in full control of who she is. We also completed a full A&R pitch for potential client honestav to UTA representatives. The pitch was named the top in the class.",
+        description: "Co-founded with Nehru Madan through TRF 430, M&H Inc. was a student-run talent agency built around one idea: give artists what they need to move, and then get out of the way. Our client, Isabella Allon, won Song of the Year at the Otto Awards, shot a music video for her upcoming release, and on April 25th opened for West 22nd, a band with nearly one million monthly listeners on Spotify. While we worked with her, she grew by over 1,500 monthly listeners. We helped develop her creative vision, connect her to real opportunities, and make sure she stayed in full control of who she is. We also completed a full A&R pitch for potential client honestav to UTA representatives. The pitch was named the top in the class.",
         bullets: [
           "Co-founded agency with Nehru Madan through TRF 430: Artist Representation",
           "Signed and managed Isabella Allon, Otto Awards Song of the Year winner",
-          "Facilitated music video shoot, two upcoming single releases, and live booking as opener for West 22nd (Apr 25, 2026)",
+          "Facilitated music video shoot, two single releases, and live booking as opener for West 22nd (Apr 25, 2026)",
           "Completed A&R pitch for potential client honestav to UTA representatives. Named top pitch in the class"
         ],
         tags: ["Talent Management", "A&R Research", "Artist Development", "Live Booking", "Client Pitching"]
@@ -335,7 +335,7 @@ SITE_CONFIG.stage = {
       text: "One live night in New York, getting talent where they needed to be on ESPN's awards show.",
       story: "THE ESPYS", storyLabel: "The full story" },
     { sym: "mh", title: "M&H Inc.", role: "Talent representative", short: true,
-      text: "A student-run agency I co-founded with Nehru Madan. We rep Isabella Allon, Otto Awards Song of the Year winner.",
+      text: "A student-run agency I co-founded with Nehru Madan. We repped Isabella Allon, Otto Awards Song of the Year winner.",
       demo: { img: "mh.jpg", alt: "Jack Hicks and Nehru Madan at UTA in New York", href: "assets/work/mh-inc/uta-pitch-deck.pdf", label: "See the pitch deck" },
       story: "M&H INC.", storyLabel: "The full story" },
     { sym: "dorm", title: "dormTALK", keepCase: true, role: "Co-producer", short: true,
