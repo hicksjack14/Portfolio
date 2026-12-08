@@ -48,7 +48,6 @@ button{font:inherit;color:inherit}
 
 /* ---------- hero ---------- */
 .hero{position:relative;min-height:92svh;display:grid;align-items:end;padding-bottom:9svh;overflow:hidden}
-.hero canvas{position:absolute;inset:0;width:100%;height:100%}
 .hero .wrap{position:relative;width:100%}
 .hero h1{font-size:clamp(4.6rem,14vw,12.5rem)}
 .hero h1 span{display:block}
@@ -56,6 +55,13 @@ button{font:inherit;color:inherit}
 .cast{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:1.8rem}
 .cast span{display:inline-flex;align-items:center;gap:.5rem;font-size:.8rem;padding:.42rem .7rem;border:1px solid var(--hair);background:rgba(12,12,14,.6)}
 .cast i{width:9px;height:9px;flex:none}
+
+/* ---------- the dot field ---------- */
+.dots-canvas{position:fixed;inset:0;width:100%;height:100vh;height:100lvh;z-index:0;pointer-events:none}
+main,footer{position:relative;z-index:1}
+.lgrid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:2rem;align-items:center}
+.st-slot{height:min(40svh,30vw)}
+.no-dots .st-slot{background:center/contain no-repeat}
 
 /* ---------- lesson frame ---------- */
 .lesson{padding:15svh 0 6svh;position:relative}
@@ -233,6 +239,7 @@ footer{padding:3rem var(--gut) 3rem;font-size:.75rem;color:var(--dim)}
   .seg{font-size:.58rem}
   .rules{grid-template-columns:minmax(0,1fr)}
   .lesson{padding-top:11svh}
+  .lgrid{grid-template-columns:minmax(0,1fr);gap:1rem}.lgrid .st-slot{order:-1;height:30svh}
   .card-top{order:-2}.ctrl{order:-1;padding:1rem 1.2rem 0}
 }
 @media (prefers-reduced-motion:reduce){
@@ -244,6 +251,8 @@ footer{padding:3rem var(--gut) 3rem;font-size:.75rem;color:var(--dim)}
 </style>
 </head>
 <body>
+<!-- The portfolio's dot field (dots.js): the wave, and a picture for each lesson built from the same dots -->
+<canvas id="dots" class="dots-canvas" aria-hidden="true"></canvas>
 <header class="top">
   <a class="back" href="index.html#personal">Back to portfolio</a>
   <nav class="toc" aria-label="On this page"><a href="#agents">Agents</a><a href="#memory">Memory</a><a href="#stack">Stack</a><a href="#tokens">TokenEconomizer</a></nav>
@@ -251,7 +260,6 @@ footer{padding:3rem var(--gut) 3rem;font-size:.75rem;color:var(--dim)}
 
 <main>
 <section class="hero">
-  <canvas id="field" aria-hidden="true"></canvas>
   <div class="wrap">
     <h1><span>How I</span><span class="c-hq">build</span></h1>
     <p>I build apps, games, sites and videos with a crew of AI agents I set up and run myself. Here's how it works, one piece at a time.</p>
@@ -262,12 +270,15 @@ footer{padding:3rem var(--gut) 3rem;font-size:.75rem;color:var(--dim)}
 </section>
 
 <!-- 1. Agents -->
-<section class="lesson" id="agents" aria-labelledby="h1a">
+<section class="lesson st-piece" id="agents" data-sym="wf-agents" aria-labelledby="h1a">
   <div class="wrap">
-    <div class="lhead rv">
+    <div class="lgrid">
+      <div class="lhead rv">
       <span class="tag c-lead"><i></i>Agent orchestration</span>
       <h2 id="h1a">One request, start to finish</h2>
       <p class="intro">I don't work in one long chat. I run a team of AI agents with one job each. Follow a real request from December 7th, from what I typed to the change going live.</p>
+    </div>
+      <div class="st-slot" aria-hidden="true"></div>
     </div>
     <div class="agents rv">
       <div class="board" id="board" role="img" aria-label="The team: Jack, Virgil HQ, three project leads, two workers, approvals and live.">
@@ -297,12 +308,15 @@ footer{padding:3rem var(--gut) 3rem;font-size:.75rem;color:var(--dim)}
 </section>
 
 <!-- 2. Memory -->
-<section class="lesson" id="memory" aria-labelledby="h2a">
+<section class="lesson st-piece" id="memory" data-sym="wf-memory" aria-labelledby="h2a">
   <div class="wrap">
-    <div class="lhead rv">
+    <div class="lgrid">
+      <div class="lhead rv">
       <span class="tag c-work"><i></i>Obsidian</span>
       <h2 id="h2a">A shared memory</h2>
       <p class="intro">AI forgets everything when a chat ends. So everything I know lives in one Obsidian vault of plain text notes that link to each other. Each small square below stands for about five notes. Before an agent starts, it reads the ones it needs.</p>
+    </div>
+      <div class="st-slot" aria-hidden="true"></div>
     </div>
     <div class="mem rv">
       <div class="map" id="map">
@@ -319,12 +333,15 @@ footer{padding:3rem var(--gut) 3rem;font-size:.75rem;color:var(--dim)}
 </section>
 
 <!-- 3. Stack -->
-<section class="lesson" id="stack" aria-labelledby="h3a">
+<section class="lesson st-piece" id="stack" data-sym="wf-stack" aria-labelledby="h3a">
   <div class="wrap">
-    <div class="lhead rv">
+    <div class="lgrid">
+      <div class="lhead rv">
       <span class="tag c-hq"><i></i>The stack</span>
       <h2 id="h3a">What each project is made of</h2>
       <p class="intro">A stack is the set of tools something is built from, in layers: where the work happens, the language, the building blocks, where data lives, and where it goes live. Pick a project to light up its stack.</p>
+    </div>
+      <div class="st-slot" aria-hidden="true"></div>
     </div>
     <div class="stack rv">
       <div class="picker" id="picker" role="group" aria-label="Pick a project"></div>
@@ -335,12 +352,15 @@ footer{padding:3rem var(--gut) 3rem;font-size:.75rem;color:var(--dim)}
 </section>
 
 <!-- 4. Tokens -->
-<section class="lesson" id="tokens" aria-labelledby="h4a">
+<section class="lesson st-piece" id="tokens" data-sym="wf-tokens" aria-labelledby="h4a">
   <div class="wrap">
-    <div class="lhead rv">
+    <div class="lgrid">
+      <div class="lhead rv">
       <span class="tag c-proof"><i></i>TokenEconomizer</span>
       <h2 id="h4a">Keeping it fast</h2>
       <p class="intro">AI reads in <b>tokens</b>, small pieces of words, and every token counts against my plan's limit. A team of agents burns through them fast. <b>TokenEconomizer</b>, an open-source plugin from Microsoft, cuts the waste. Flip it on and see where the savings come from.</p>
+    </div>
+      <div class="st-slot" aria-hidden="true"></div>
     </div>
     <div class="tok rv">
       <div class="meter">
@@ -358,9 +378,12 @@ footer{padding:3rem var(--gut) 3rem;font-size:.75rem;color:var(--dim)}
   </div>
 </section>
 
-<section class="lesson" aria-labelledby="h5a">
+<section class="lesson st-piece" data-sym="wf-rules" aria-labelledby="h5a">
   <div class="wrap">
-    <div class="lhead rv"><h2 id="h5a">Rules I build by</h2></div>
+    <div class="lgrid">
+      <div class="lhead rv"><h2 id="h5a">Rules I build by</h2></div>
+      <div class="st-slot" aria-hidden="true"></div>
+    </div>
     <ol class="rules rv">
       <li style="--c:var(--me)"><b>1</b>My exact words travel with every task.</li>
       <li style="--c:var(--hq)"><b>2</b>"Done" is written down before work starts.</li>
@@ -383,28 +406,6 @@ footer{padding:3rem var(--gut) 3rem;font-size:.75rem;color:var(--dim)}
   ['me', 'hq', 'lead', 'work', 'proof', 'live'].forEach(function (k) { C[k] = css.getPropertyValue('--' + k).trim(); });
   var NS = 'http://www.w3.org/2000/svg';
   function S(t, a) { var e = document.createElementNS(NS, t); for (var k in a) e.setAttribute(k, a[k]); return e; }
-
-  /* ---------- hero: the site's square dots, a slow wave tinted by the six roles ---------- */
-  (function () {
-    var c = document.getElementById('field'), x = c.getContext('2d'), w, h, d, raf = null;
-    function rgb(hex) { var n = parseInt(hex.slice(1), 16); return [n >> 16 & 255, n >> 8 & 255, n & 255]; }
-    var RGB = [C.me, C.hq, C.lead, C.work, C.proof, C.live].map(rgb);
-    function size() { d = Math.min(devicePixelRatio || 1, 2); w = c.clientWidth; h = c.clientHeight; c.width = w * d; c.height = h * d; x.setTransform(d, 0, 0, d, 0, 0); }
-    function draw(t) {
-      x.clearRect(0, 0, w, h); var gap = phone() ? 20 : 24, top = h * 0.36;
-      for (var gx = 0; gx < w + gap; gx += gap) {
-        var col = RGB[Math.min(5, Math.floor(gx / w * 6))];
-        for (var gy = top; gy < h + gap; gy += gap) {
-          var k = (gy - top) / (h - top), yy = gy + (Math.sin(gx * 0.011 + t * 0.0008) * 14 + Math.sin(gy * 0.018 - t * 0.0006) * 8) * k;
-          var s = 1 + k * 2.6, a = (0.08 + k * 0.55) * (0.75 + 0.25 * Math.sin(gx * 0.05 + gy * 0.03));
-          x.fillStyle = 'rgba(' + col[0] + ',' + col[1] + ',' + col[2] + ',' + a.toFixed(2) + ')'; x.fillRect(gx - s / 2, yy - s / 2, s, s);
-        }
-      }
-      if (!reduced) raf = requestAnimationFrame(draw);
-    }
-    size(); addEventListener('resize', size); draw(0);
-    new IntersectionObserver(function (e) { if (reduced) return; if (e[0].isIntersecting) { if (!raf) raf = requestAnimationFrame(draw); } else { cancelAnimationFrame(raf); raf = null; } }).observe(c);
-  })();
 
   /* ---------- 1. one request, step by step ---------- */
   var board = document.getElementById('board'), wires = document.getElementById('wires'), body = document.getElementById('cardbody'), bar = document.getElementById('barfill'), count = document.getElementById('count');
@@ -630,5 +631,7 @@ footer{padding:3rem var(--gut) 3rem;font-size:.75rem;color:var(--dim)}
   toc.forEach(function (a) { var s = document.querySelector(a.hash); if (s) io.observe(s); });
 })();
 </script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.134.0/build/three.min.js" integrity="sha384-9EQoUIJYrv09/oYhSxnw1VpLcfPw3BM9dE7+D/3wGUPeLLa7F9Z6OAoD+i/M6FK9" crossorigin="anonymous"></script>
+<script src="dots.js?v=20261208d"></script>
 </body>
 </html>

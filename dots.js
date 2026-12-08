@@ -184,7 +184,7 @@
 
   /* ---------- scroll → which symbol, how formed ---------- */
   var pieces = $('.st-piece,.st-word').map(function (e) { return { el: e, slot: e.querySelector('.st-slot'), id: e.dataset.sym }; });
-  var resume = document.getElementById('resume'), rows = $('.st-row'), rSlot = resume.querySelector('.st-slot'), fades = $('.st-rows > *');
+  var resume = document.getElementById('resume'), rows = $('.st-row'), rSlot = resume && resume.querySelector('.st-slot'), fades = $('.st-rows > *');
   function want() {
     var best = null, vh = innerHeight;
     pieces.forEach(function (p) {
@@ -192,19 +192,22 @@
       var inn = clamp((vh * .8 - r.top) / (vh * .95)), out = clamp((r.bottom - vh * .3) / (vh * .62));
       var f = Math.min(inn, out); if (!best || f > best.f) best = { id: p.id, el: p.slot, f: f };
     });
-    var rr = resume.getBoundingClientRect(), on = null;
-    if (rr.top < vh * .7 && rr.bottom > vh * .3) {
-      var line = vh * (phone() ? .62 : .5), bd = 1e9;
-      rows.forEach(function (w) { var b = w.getBoundingClientRect(), d = Math.abs((b.top + b.bottom) / 2 - line); if (d < bd) { bd = d; on = w; } });
-      if (window._resumePick && window._resumePick()) on = window._resumePick();
-      var f = Math.min(clamp((vh * .7 - rr.top) / (vh * .4)), clamp((rr.bottom - vh * .55) / (vh * .3)));
-      if (f > .02 && (!best || f > best.f)) best = { id: on.dataset.sym, el: rSlot, f: f }; else on = null;
+    // the resume side (main page only; other pages that reuse the dots have no resume)
+    if (resume) {
+      var rr = resume.getBoundingClientRect(), on = null;
+      if (rr.top < vh * .7 && rr.bottom > vh * .3) {
+        var line = vh * (phone() ? .62 : .5), bd = 1e9;
+        rows.forEach(function (w) { var b = w.getBoundingClientRect(), d = Math.abs((b.top + b.bottom) / 2 - line); if (d < bd) { bd = d; on = w; } });
+        if (window._resumePick && window._resumePick()) on = window._resumePick();
+        var f = Math.min(clamp((vh * .7 - rr.top) / (vh * .4)), clamp((rr.bottom - vh * .55) / (vh * .3)));
+        if (f > .02 && (!best || f > best.f)) best = { id: on.dataset.sym, el: rSlot, f: f }; else on = null;
+      }
+      rows.forEach(function (w) { w.classList.toggle('on', w === on); });
+      if (window._resumeShow) window._resumeShow(on);
+      // phone: the logo sits above the list, so lines fade out before they reach it
+      if (phone()) fades.forEach(function (w) { w.style.opacity = clamp((w.getBoundingClientRect().top - vh * .36) / (vh * .09)) * (w.classList.contains('st-row') && w !== on ? .6 : 1); });
+      else if (fades[0] && fades[0].style.opacity) fades.forEach(function (w) { w.style.opacity = ''; });
     }
-    rows.forEach(function (w) { w.classList.toggle('on', w === on); });
-    if (window._resumeShow) window._resumeShow(on);
-    // phone: the logo sits above the list, so lines fade out before they reach it
-    if (phone()) fades.forEach(function (w) { w.style.opacity = clamp((w.getBoundingClientRect().top - vh * .36) / (vh * .09)) * (w.classList.contains('st-row') && w !== on ? .6 : 1); });
-    else if (fades[0].style.opacity) fades.forEach(function (w) { w.style.opacity = ''; });
     return best && lib[best.id] ? best : null;
   }
   function place(slot, uc, us, ud) {
