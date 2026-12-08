@@ -15,7 +15,7 @@
     root.classList.add('no-dots'); root.classList.remove('intro');
     $('[data-sym]').forEach(function (e) { var sl = e.querySelector('.st-slot'); if (sl) sl.style.backgroundImage = e.dataset.sym.indexOf('word:') ? 'url(' + src4(e.dataset.sym) + ')' : 'none'; });
   }
-  function src4(id) { return ('assets/dots/' + id + ({ lineup: '.svg', crates: '.svg', basement: '.svg', runlab: '.svg', claude: '.svg' }[id] || '.png')) + '?v=8'; }
+  function src4(id) { return ('assets/dots/' + id + ({ lineup: '.svg', crates: '.svg', basement: '.svg', runlab: '.svg', claude: '.svg' }[id] || (id.indexOf('wf-') === 0 ? '.svg' : '.png'))) + '?v=9'; }
   if (!canvas || typeof THREE === 'undefined') { plain(); return; }
 
   /* ---------- stage ---------- */

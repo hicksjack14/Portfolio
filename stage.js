@@ -63,7 +63,9 @@
     stick.appendChild(el('div', 'st-slot'));
     copy.appendChild(el('h3', 'st-title' + (p.keepCase ? ' st-case' : ''), p.title));
     copy.appendChild(el('p', 'st-role', p.role));
-    copy.appendChild(el('p', 'st-body', p.text));
+    if (p.text) copy.appendChild(el('p', 'st-body', p.text));
+    if (p.items) { var ol = el('ol', 'st-items'); p.items.forEach(function (t) { ol.appendChild(el('li', null, t)); }); copy.appendChild(ol); }
+    if (p.chips) { var ul = el('ul', 'st-chips'); p.chips.forEach(function (t) { ul.appendChild(el('li', null, t)); }); copy.appendChild(ul); }
     var act = el('div', 'st-act');
     if (p.demo) act.appendChild(demo(p.demo, p.title));
     if (p.story) {
@@ -86,6 +88,7 @@
   }
   list('workList', cfg.work, 0);
   list('personalList', cfg.personal, 1);
+  list('workflowList', cfg.workflow || [], 0);
 
   /* ---------- resume: the row you point at (or scroll to) owns the left side, logo on top and its media below ---------- */
   var rows = [].slice.call(document.querySelectorAll('.st-row')), host = document.getElementById('resumePeeks'), picked = null, pickedAt = 0, shown = null, peeks = {};
