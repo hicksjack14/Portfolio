@@ -23,7 +23,7 @@
   }, { rootMargin: '10% 0px' }) : null;
 
   function demo(d, title) {
-    var box = el(d.full ? 'button' : 'a', 'st-demo' + (d.tall ? ' st-demo--tall' : ''));
+    var box = el(d.full ? 'button' : 'a', 'st-demo' + (d.tall ? ' st-demo--tall' : '') + (d.full ? '' : ' st-demo--link'));
     if (d.full) box.type = 'button';
     else { box.href = d.href; box.target = '_blank'; box.rel = 'noopener'; }
     var media;
