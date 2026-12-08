@@ -78,6 +78,7 @@
       var ph = el('img', 'st-photo'); ph.src = p.photo[0]; ph.alt = p.photo[1]; ph.loading = 'lazy'; ph.decoding = 'async';
       act.classList.add('st-act--photo'); act.appendChild(ph);
     }
+    if (p.href) { var go = el('a', 'st-go', p.hrefLabel); go.href = p.href; copy.appendChild(go); }
     if (p.demo) copy.appendChild(act);
     stick.appendChild(copy); a.appendChild(stick);
     return a;
@@ -88,7 +89,6 @@
   }
   list('workList', cfg.work, 0);
   list('personalList', cfg.personal, 1);
-  list('workflowList', cfg.workflow || [], 0);
 
   /* ---------- resume: the row you point at (or scroll to) owns the left side, logo on top and its media below ---------- */
   var rows = [].slice.call(document.querySelectorAll('.st-row')), host = document.getElementById('resumePeeks'), picked = null, pickedAt = 0, shown = null, peeks = {};

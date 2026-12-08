@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0D0D0F">
+<title>How I build · Jack Hicks</title>
+<meta name="description" content="How Jack Hicks builds: a crew of AI agents, a vault of notes, the stack behind each project, and how it all stays fast.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;900&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0D0D0F;--panel:#141417;--ink:#F0EDE8;--soft:rgba(240,237,232,.72);--dim:rgba(240,237,232,.38);--hair:rgba(240,237,232,.14);--gold:#C9A227;--gold2:rgba(201,162,39,.22);
+  --disp:'Barlow Condensed','Arial Narrow',Impact,sans-serif;--mono:'IBM Plex Mono',ui-monospace,Menlo,monospace;--gut:clamp(1.25rem,5vw,5rem);--ease:cubic-bezier(.16,1,.3,1)}
+*{box-sizing:border-box;margin:0}
+html{background:var(--bg);color:var(--ink);-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+body{font:400 1rem/1.6 var(--mono);overflow-x:clip}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+h1,h2{font-family:var(--disp);font-weight:900;text-transform:uppercase;line-height:.88;letter-spacing:.01em}
+h1{font-size:clamp(4rem,12vw,10rem)}
+h2{font-size:clamp(2.6rem,6vw,5rem)}
+p{color:var(--soft)}
+b,strong{color:var(--ink);font-weight:600}
+.wrap{max-width:76rem;margin:0 auto;padding:0 var(--gut)}
+/* top */
+.top{position:sticky;top:0;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:.9rem var(--gut);background:linear-gradient(var(--bg) 60%,transparent)}
+.back{font-size:.85rem;text-decoration:none;color:var(--soft);padding:.5rem 0}
+.back:hover{color:var(--gold)}
+.toc{display:flex;gap:.2rem;flex-wrap:wrap;justify-content:flex-end}
+.toc a{font-size:.78rem;text-decoration:none;color:var(--soft);padding:.5rem .55rem}
+.toc a:hover,.toc a[aria-current]{color:var(--ink);box-shadow:inset 0 -1px var(--gold)}
+/* hero */
+.hero{position:relative;min-height:88svh;display:flex;align-items:flex-end;padding-bottom:10svh}
+.hero canvas{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
+.hero p{max-width:38rem;margin-top:1.4rem;font-size:clamp(1rem,1.3vw,1.15rem)}
+.facts{display:flex;flex-wrap:wrap;gap:.5rem 1.6rem;margin-top:1.6rem;font-size:.85rem;color:var(--soft)}
+.facts b{font-family:var(--disp);font-size:1.6rem;letter-spacing:.02em;color:var(--gold);margin-right:.4rem}
+/* lessons */
+.lesson{padding:14svh 0 4svh;border-top:1px solid var(--hair)}
+.kicker{font:500 .8rem/1 var(--mono);color:var(--gold);display:flex;align-items:center;gap:.7rem;margin-bottom:1rem}
+.kicker::before{content:"";width:6px;height:6px;background:var(--gold);box-shadow:9px 0 rgba(201,162,39,.5),18px 0 rgba(201,162,39,.25)}
+.intro{max-width:44rem;margin-top:1.2rem;font-size:1.02rem}
+.stage{margin-top:2.4rem;background:var(--panel);border:1px solid var(--hair);padding:clamp(1rem,2.5vw,2rem)}
+.how{margin-top:1.6rem;display:grid;grid-template-columns:repeat(auto-fit,minmax(15rem,1fr));gap:1.2rem 2rem}
+.how div{border-top:1px solid var(--hair);padding-top:.8rem;font-size:.9rem;color:var(--soft)}
+.how h3{font:600 .85rem/1.3 var(--mono);color:var(--ink);margin-bottom:.35rem}
+svg{display:block;width:100%;height:auto;overflow:visible}
+svg text{font-family:var(--mono)}
+/* 1. orchestration */
+.orch .node rect{fill:#1b1b1f;stroke:var(--hair);stroke-width:1.5;transition:fill .35s,stroke .35s}
+.orch .node text{fill:var(--dim);font-size:15px;font-weight:600;transition:fill .35s}
+.orch .node text.sub{font-size:11.5px;font-weight:400}
+.orch .node.on rect{fill:rgba(201,162,39,.16);stroke:var(--gold)}
+.orch .node.on text{fill:var(--ink)}
+.orch .node.on text.sub{fill:var(--soft)}
+.orch .edge{stroke:var(--hair);stroke-width:2;fill:none;transition:stroke .35s}
+.orch .edge.on{stroke:var(--gold);stroke-dasharray:6 7;animation:flow .9s linear infinite}
+@keyframes flow{to{stroke-dashoffset:-13}}
+.orch .tok{fill:var(--gold);transition:transform .9s var(--ease)}
+.ctrl{display:flex;align-items:center;gap:.8rem;margin-top:1.4rem;flex-wrap:wrap}
+.btn{font:600 .92rem/1 var(--mono);color:var(--ink);background:transparent;border:1.5px solid var(--gold);padding:.75rem 1.1rem;cursor:pointer;min-height:2.9rem;transition:background-color .18s,color .18s}
+.btn:hover,.btn:focus-visible{background:var(--gold);color:var(--bg)}
+.btn[disabled]{opacity:.35;pointer-events:none}
+.btn.ghost{border-color:var(--hair)}
+.pips{display:flex;gap:.35rem;margin-left:auto}
+.pips button{width:.75rem;height:.75rem;padding:0;border:1px solid var(--gold);background:transparent;cursor:pointer}
+.pips button[aria-current]{background:var(--gold)}
+.cap{margin-top:1.2rem;min-height:5.2em;max-width:46rem}
+.cap .n{font:900 1.1rem/1 var(--disp);color:var(--gold);margin-right:.6rem}
+.cap strong{display:block;font:900 1.7rem/1 var(--disp);text-transform:uppercase;letter-spacing:.01em;margin:.25rem 0 .5rem}
+/* 2. vault graph */
+.vault{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:2rem;align-items:center}
+.g .ln{stroke:rgba(201,162,39,.28);stroke-width:1.4;transition:stroke .3s,stroke-width .3s}
+.g .ln.on{stroke:var(--gold);stroke-width:2.6}
+.g .nd circle{fill:#26262b;stroke:var(--gold);stroke-width:1.5;transition:fill .3s,r .3s;cursor:pointer}
+.g .nd.hub circle{fill:var(--gold)}
+.g .nd.on circle{fill:var(--gold)}
+.g .nd text{fill:var(--soft);font-size:15px;pointer-events:none;transition:fill .3s}
+.g .nd.on text{fill:var(--ink);font-weight:600}
+.g .nd.fade{opacity:.35}
+.note{background:#18181c;border:1px solid var(--hair);padding:1.2rem 1.3rem;font-size:.88rem;line-height:1.7}
+.note .path{font-size:.75rem;color:var(--dim);margin-bottom:.6rem}
+.note h4{font:900 1.5rem/1 var(--disp);text-transform:uppercase;margin-bottom:.6rem}
+.note p{color:var(--soft)}
+.note .lk{color:var(--gold);background:var(--gold2);padding:0 .25rem}
+.note .who{margin-top:.9rem;padding-top:.8rem;border-top:1px dashed var(--hair);font-size:.8rem;color:var(--soft)}
+/* 3. stack */
+.picker{display:flex;flex-wrap:wrap;gap:.45rem;margin-bottom:1.6rem}
+.picker button{font:500 .85rem/1 var(--mono);color:var(--soft);background:transparent;border:1px solid var(--hair);padding:.6rem .8rem;cursor:pointer;min-height:2.6rem}
+.picker button[aria-pressed=true]{color:var(--bg);background:var(--gold);border-color:var(--gold);font-weight:600}
+.layers{display:grid;gap:.6rem}
+.layer{display:grid;grid-template-columns:9.5rem minmax(0,1fr);gap:1rem;align-items:center;padding:.7rem 0;border-top:1px solid var(--hair)}
+.layer h3{font:600 .8rem/1.3 var(--mono);color:var(--gold)}
+.layer h3 small{display:block;color:var(--dim);font-weight:400;font-size:.72rem;margin-top:.2rem}
+.chips{display:flex;flex-wrap:wrap;gap:.4rem}
+.chip{font-size:.82rem;padding:.4rem .6rem;border:1px solid var(--hair);color:var(--dim);transition:color .25s,border-color .25s,background-color .25s,transform .25s var(--ease)}
+.chip.on{color:var(--ink);border-color:var(--gold);background:var(--gold2);transform:translateY(-2px)}
+.chip.base{color:var(--ink);border-color:rgba(201,162,39,.6)}
+.what{margin-top:1.2rem;min-height:3.4em;max-width:46rem}
+/* 4. tokens */
+.meter{display:grid;gap:1.1rem}
+.run{display:grid;grid-template-columns:8.5rem minmax(0,1fr) 4.5rem;gap:1rem;align-items:center;font-size:.85rem}
+.bar{display:flex;height:2.4rem;background:#1b1b1f;overflow:hidden}
+.seg{height:100%;display:flex;align-items:center;justify-content:center;font-size:.7rem;color:var(--bg);font-weight:600;white-space:nowrap;overflow:hidden;transition:flex-basis .9s var(--ease),opacity .5s}
+.seg.task{background:var(--gold)}
+.seg.read{background:#8f7520}
+.seg.loop{background:#6a5718}
+.seg.tools{background:#4d4016;color:var(--ink)}
+.run .num{text-align:right;color:var(--soft)}
+.legend{display:flex;flex-wrap:wrap;gap:.6rem 1.4rem;margin-top:.4rem;font-size:.8rem;color:var(--soft)}
+.legend i{display:inline-block;width:.8rem;height:.8rem;margin-right:.45rem;vertical-align:-1px}
+.toggle{display:flex;gap:0;margin-bottom:1.4rem}
+.toggle button{font:600 .85rem/1 var(--mono);padding:.7rem 1rem;border:1.5px solid var(--gold);background:transparent;color:var(--ink);cursor:pointer;min-height:2.8rem}
+.toggle button+button{border-left:0}
+.toggle button[aria-pressed=true]{background:var(--gold);color:var(--bg)}
+.small{font-size:.75rem;color:var(--dim);margin-top:1rem}
+/* end */
+.rules{list-style:none;padding:0;margin-top:2rem;counter-reset:r;display:grid;grid-template-columns:repeat(auto-fit,minmax(18rem,1fr));gap:0 2.4rem}
+.rules li{counter-increment:r;display:grid;grid-template-columns:2.2rem minmax(0,1fr);padding:.9rem 0;border-top:1px solid var(--hair)}
+.rules li::before{content:counter(r);font:900 1.4rem/1 var(--disp);color:var(--gold)}
+.end{padding:16svh 0 12svh}
+.end .btn{display:inline-flex;margin-top:2rem;text-decoration:none}
+footer{padding:2rem var(--gut) 3rem;font-size:.75rem;color:var(--dim)}
+@media (max-width:820px){
+  .toc{display:none}
+  .vault{grid-template-columns:minmax(0,1fr)}
+  .layer{grid-template-columns:minmax(0,1fr);gap:.5rem}
+  .run{grid-template-columns:minmax(0,1fr) 3.4rem;gap:.4rem .8rem}
+  .run>span:first-child{grid-column:1/-1}
+  .seg{font-size:.62rem}
+  .pips{margin-left:0;width:100%;gap:.6rem}.pips button{width:1.25rem;height:1.25rem}
+  .g .nd text{font-size:20px}
+  .orch .node text{font-size:16px}.orch .node text.sub{font-size:12px}
+  .cap strong{font-size:1.45rem}
+  .lesson{padding-top:10svh}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="back" href="index.html#personal">Back to portfolio</a>
+  <nav class="toc" aria-label="On this page">
+    <a href="#agents">Agents</a><a href="#vault">Obsidian</a><a href="#stack">Stack</a><a href="#tokens">TokenEconomizer</a>
+  </nav>
+</header>
+
+<main>
+<section class="hero">
+  <canvas id="wave" aria-hidden="true"></canvas>
+  <div class="wrap">
+    <h1>How I build</h1>
+    <p>I build apps, games, sites and videos with a crew of AI agents I set up and run myself. This page walks through how it works, one piece at a time: who does what, where everything is remembered, what it's built with, and how it stays fast.</p>
+    <div class="facts"><span><b>21</b>project leads</span><span><b>1,274</b>notes in the vault</span><span><b>444</b>proof files</span><span><b>41</b>approved and shipped</span></div>
+  </div>
+</section>
+
+<!-- 1 -->
+<section class="lesson" id="agents" aria-labelledby="h-agents">
+  <div class="wrap">
+    <div class="kicker">Agent orchestration</div>
+    <h2 id="h-agents">One request, start to finish</h2>
+    <p class="intro">I don't work in one long chat. I run a small team of AI agents, each with one job. Step through a real request from this week, "make the see-more buttons on my portfolio bigger", and watch where it goes.</p>
+    <div class="stage">
+      <div id="orch" class="orch" role="img" aria-label="Diagram: Jack, Virgil HQ, project leads, workers, the approval list, and live."></div>
+      <div class="ctrl">
+        <button class="btn ghost" id="prev" type="button">Back</button>
+        <button class="btn" id="next" type="button">Next step</button>
+        <div class="pips" id="pips" aria-label="Steps"></div>
+      </div>
+      <div class="cap" id="cap" aria-live="polite"></div>
+    </div>
+    <div class="how">
+      <div><h3>Why a team, not one chat</h3>Each agent keeps a small, focused job. HQ never builds, so it never loses track of the big picture.</div>
+      <div><h3>Many at once</h3>Leads run side by side, and workers split big jobs into parts that run in parallel.</div>
+      <div><h3>Trust is earned</h3>Every lead starts at level zero: I review everything. Leads only get more freedom after they prove themselves.</div>
+    </div>
+  </div>
+</section>
+
+<!-- 2 -->
+<section class="lesson" id="vault" aria-labelledby="h-vault">
+  <div class="wrap">
+    <div class="kicker">Obsidian</div>
+    <h2 id="h-vault">A shared memory</h2>
+    <p class="intro">AI forgets everything when a chat ends. So everything I know lives in an Obsidian vault: one folder of plain text notes that link to each other. Every agent reads the right notes before it starts. Tap a note to see what it connects to.</p>
+    <div class="stage vault">
+      <div id="graph" class="g" role="img" aria-label="Graph of linked notes in the vault"></div>
+      <div class="note" id="note" aria-live="polite"></div>
+    </div>
+    <div class="how">
+      <div><h3>Plain text, forever</h3>Notes are simple markdown files on my Mac. No app can lock them away, and any agent can read them.</div>
+      <div><h3>Links make the map</h3>Writing [[Portfolio]] inside a note links it. Hundreds of those links turn notes into a web, so an agent can follow the trail to what it needs.</div>
+      <div><h3>It fills itself</h3>Ideas from my phone land here automatically, and every finished task leaves a short work note behind.</div>
+    </div>
+  </div>
+</section>
+
+<!-- 3 -->
+<section class="lesson" id="stack" aria-labelledby="h-stack">
+  <div class="wrap">
+    <div class="kicker">The stack</div>
+    <h2 id="h-stack">What each project is made of</h2>
+    <p class="intro">A stack is the set of tools a project is built from, layered like a sandwich: where the work happens, the languages, the frameworks, where data is kept, and where it goes live. Pick a project to light up its stack.</p>
+    <div class="stage">
+      <div class="picker" id="picker" role="group" aria-label="Pick a project"></div>
+      <div class="layers" id="layers"></div>
+      <p class="what" id="what" aria-live="polite"></p>
+    </div>
+  </div>
+</section>
+
+<!-- 4 -->
+<section class="lesson" id="tokens" aria-labelledby="h-tokens">
+  <div class="wrap">
+    <div class="kicker">TokenEconomizer</div>
+    <h2 id="h-tokens">Keeping it fast</h2>
+    <p class="intro">AI reads in <b>tokens</b>, little pieces of words, and every token it reads uses up part of my plan's limit. Running a team of agents gets expensive fast. I use <b>TokenEconomizer</b>, an open-source plugin from Microsoft, to cut the waste. Flip it on and see where it comes from.</p>
+    <div class="stage">
+      <div class="toggle" role="group" aria-label="TokenEconomizer">
+        <button type="button" id="teOff" aria-pressed="true">Without it</button><button type="button" id="teOn" aria-pressed="false">With it</button>
+      </div>
+      <div class="meter" id="meter"></div>
+      <div class="legend"><span><i style="background:var(--gold)"></i>The actual work</span><span><i style="background:#8f7520"></i>Re-reading files</span><span><i style="background:#6a5718"></i>Repeated failed tries</span><span><i style="background:#4d4016"></i>Unused tool lists</span></div>
+      <p class="small">An illustration of where the savings come from, not a measurement.</p>
+    </div>
+    <div class="how">
+      <div><h3>Microskills</h3>When an agent figures something out about a project, like how to run its tests, it keeps a short note. Next time it reads that note instead of exploring the whole project again.</div>
+      <div><h3>Loop guard</h3>If an agent keeps trying the same thing and failing, this stops it and makes it try something different, instead of burning tokens in a circle.</div>
+      <div><h3>Tool prune</h3>Every connected tool gets described to the AI at the start of a chat. This finds the ones a project never uses, and with my OK, leaves them out.</div>
+    </div>
+  </div>
+</section>
+
+<section class="lesson end" aria-labelledby="h-rules">
+  <div class="wrap">
+    <div class="kicker">Rules</div>
+    <h2 id="h-rules">Rules I build by</h2>
+    <ol class="rules">
+      <li>My exact words travel with every task.</li>
+      <li>"Done" is written down before work starts.</li>
+      <li>Every result comes with proof I can look at.</li>
+      <li>Nothing posts, ships or gets pushed without my yes.</li>
+      <li>Secrets stay on my machine.</li>
+      <li>Agents earn freedom. Everyone starts at zero.</li>
+    </ol>
+    <a class="btn" href="index.html#work">See what it made</a>
+  </div>
+</section>
+</main>
+<footer>Jack Hicks · Newhouse, Syracuse University · class of 2027</footer>
+
+<script>
+(function () {
+  var reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var phone = function () { return innerWidth <= 820; };
+  var NS = 'http://www.w3.org/2000/svg';
+  function S(tag, at, kids) { var e = document.createElementNS(NS, tag); for (var k in at) e.setAttribute(k, at[k]); (kids || []).forEach(function (c) { e.appendChild(c); }); return e; }
+  function T(x, y, s, cls) { var t = S('text', { x: x, y: y, 'text-anchor': 'middle', class: cls || '' }); t.textContent = s; return t; }
+
+  /* ---------- hero: the portfolio's square dots, as a slow 2D wave ---------- */
+  (function () {
+    var c = document.getElementById('wave'), x = c.getContext('2d'), w, h, d, raf;
+    function size() { d = Math.min(devicePixelRatio || 1, 2); w = c.clientWidth; h = c.clientHeight; c.width = w * d; c.height = h * d; x.setTransform(d, 0, 0, d, 0, 0); }
+    function draw(t) {
+      x.clearRect(0, 0, w, h);
+      var gap = phone() ? 22 : 26;
+      for (var gx = 0; gx < w + gap; gx += gap) for (var gy = h * 0.42; gy < h + gap; gy += gap) {
+        var k = (gy - h * 0.42) / (h * 0.58), yy = gy + Math.sin(gx * 0.012 + t * 0.0009) * 12 * k + Math.sin(gy * 0.02 + t * 0.0007) * 8 * k;
+        var s = 1 + k * 2.2; x.fillStyle = 'rgba(201,162,39,' + (0.12 + k * 0.5).toFixed(2) + ')'; x.fillRect(gx - s / 2, yy - s / 2, s, s);
+      }
+      if (!reduced) raf = requestAnimationFrame(draw);
+    }
+    size(); addEventListener('resize', size); draw(0);
+    new IntersectionObserver(function (e) { if (reduced) return; if (e[0].isIntersecting) { if (!raf) raf = requestAnimationFrame(draw); } else { cancelAnimationFrame(raf); raf = null; } }).observe(c);
+  })();
+
+  /* ---------- 1. one request, step by step ---------- */
+  var orch = document.getElementById('orch'), cap = document.getElementById('cap'), pips = document.getElementById('pips');
+  var NODES = {
+    you: ['Me', 'the request'], hq: ['Virgil HQ', 'routes, never builds'],
+    l1: ['Portfolio lead', 'writes what done means'], l2: ['Crates lead', 'busy elsewhere'], l3: ['Run Lab lead', 'busy elsewhere'],
+    w1: ['Worker', 'restyles buttons'], w2: ['Worker', 'before/after shots'],
+    ok: ['Approvals', 'one list, with proof'], live: ['Live', 'on my site']
+  };
+  var EDGES = [['you', 'hq'], ['hq', 'l1'], ['hq', 'l2'], ['hq', 'l3'], ['l1', 'w1'], ['l1', 'w2'], ['w1', 'l1b'], ['w2', 'l1b'], ['l1', 'ok'], ['ok', 'you2'], ['ok', 'live']];
+  var STEPS = [
+    { t: 'I ask, in my own words', d: 'I tell HQ what I want, the way I\'d say it to a person: "make all of the see more buttons bigger, i want people to see that they can click."', on: ['you'], e: [], tok: 'you' },
+    { t: 'HQ sends it to the right lead', d: 'HQ knows every project. It hands the request to the Portfolio lead with my exact words attached, so nothing gets lost in translation.', on: ['you', 'hq', 'l1'], e: ['you-hq', 'hq-l1'], tok: 'l1' },
+    { t: 'The lead defines "done"', d: 'Before any work starts, the lead writes a checklist: bigger on every project, clearly clickable, checked on desktop and phone, with before and after screenshots.', on: ['l1'], e: [], tok: 'l1' },
+    { t: 'The work splits and runs in parallel', d: 'The job breaks into pieces that run at the same time: one restyles the buttons, another takes before and after screenshots to prove it.', on: ['l1', 'w1', 'w2'], e: ['l1-w1', 'l1-w2'], tok: 'w1' },
+    { t: 'Proof is checked against my words', d: 'Each result comes back with proof. The lead checks it line by line against what I asked for, and sends misses back before I ever see them.', on: ['w1', 'w2', 'l1'], e: ['l1-w1', 'l1-w2'], tok: 'l1' },
+    { t: 'It waits for my yes', d: 'The finished work goes on one approval list with the screenshots attached. I look at the proof and say yes, or send it back in my own words.', on: ['l1', 'ok', 'you'], e: ['l1-ok', 'ok-you'], tok: 'ok' },
+    { t: 'It goes live', d: 'On my yes, the lead merges it and I push it live myself. These buttons shipped on December 7.', on: ['ok', 'live'], e: ['ok-live'], tok: 'live' }
+  ];
+  var step = 0, nodeEls = {}, edgeEls = {}, tok, POS;
+  function layout() {
+    return phone()
+      ? { vb: '0 0 360 640', w: 150, h: 54, p: { you: [180, 40], hq: [180, 135], l1: [95, 245], l2: [265, 245], w1: [85, 355], w2: [255, 355], ok: [180, 470], live: [180, 585] } }
+      : { vb: '0 0 1000 420', w: 150, h: 58, p: { you: [90, 210], hq: [270, 210], l1: [470, 90], l2: [470, 210], l3: [470, 330], w1: [680, 50], w2: [680, 150], ok: [830, 210], live: [930, 340] } };
+  }
+  function drawOrch() {
+    var L = layout(); POS = L.p; orch.innerHTML = ''; nodeEls = {}; edgeEls = {};
+    var svg = S('svg', { viewBox: L.vb, preserveAspectRatio: 'xMidYMid meet' });
+    function mid(a, b) { return [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; }
+    var pairs = { 'you-hq': ['you', 'hq'], 'hq-l1': ['hq', 'l1'], 'hq-l2': ['hq', 'l2'], 'hq-l3': ['hq', 'l3'], 'l1-w1': ['l1', 'w1'], 'l1-w2': ['l1', 'w2'], 'l1-ok': ['l1', 'ok'], 'ok-live': ['ok', 'live'], 'ok-you': ['ok', 'you'] };
+    Object.keys(pairs).forEach(function (k) {
+      var a = POS[pairs[k][0]], b = POS[pairs[k][1]], c; if (!a || !b) return;
+      if (k === 'ok-you') c = phone() ? [360, 250] : [560, 420]; else c = mid(a, b);
+      var p = S('path', { d: 'M' + a + ' Q' + c + ' ' + b, class: 'edge' }); svg.appendChild(p); edgeEls[k] = p;
+    });
+    Object.keys(NODES).forEach(function (k) {
+      var p = POS[k]; if (!p) return; var g = S('g', { class: 'node' });
+      g.appendChild(S('rect', { x: p[0] - L.w / 2, y: p[1] - L.h / 2, width: L.w, height: L.h, rx: 6 }));
+      g.appendChild(T(p[0], p[1] - 3, NODES[k][0])); g.appendChild(T(p[0], p[1] + 15, NODES[k][1], 'sub'));
+      svg.appendChild(g); nodeEls[k] = g;
+    });
+    tok = S('rect', { width: 14, height: 14, class: 'tok', x: -7, y: -7 }); svg.appendChild(tok);
+    orch.appendChild(svg); show(step, true);
+  }
+  function show(i, instant) {
+    step = Math.max(0, Math.min(STEPS.length - 1, i)); var s = STEPS[step];
+    Object.keys(nodeEls).forEach(function (k) { nodeEls[k].classList.toggle('on', s.on.indexOf(k) > -1); });
+    Object.keys(edgeEls).forEach(function (k) { edgeEls[k].classList.toggle('on', s.e.indexOf(k) > -1); });
+    var p = POS[s.tok], off = phone() ? 34 : 38; tok.style.transition = instant ? 'none' : '';
+    tok.style.transform = 'translate(' + p[0] + 'px,' + (p[1] - off) + 'px)';
+    cap.innerHTML = '<span class="n">' + (step + 1) + ' / ' + STEPS.length + '</span><strong>' + s.t + '</strong>' + s.d;
+    document.getElementById('prev').disabled = step === 0;
+    document.getElementById('next').textContent = step === STEPS.length - 1 ? 'Start over' : 'Next step';
+    [].forEach.call(pips.children, function (b, k) { if (k === step) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current'); });
+  }
+  STEPS.forEach(function (s, k) { var b = document.createElement('button'); b.type = 'button'; b.setAttribute('aria-label', 'Step ' + (k + 1) + ': ' + s.t); b.onclick = function () { show(k); }; pips.appendChild(b); });
+  document.getElementById('next').onclick = function () { show(step === STEPS.length - 1 ? 0 : step + 1); };
+  document.getElementById('prev').onclick = function () { show(step - 1); };
+  var wasPhone = phone(); drawOrch();
+
+  /* ---------- 2. the vault as a graph ---------- */
+  var NOTES = {
+    home: { n: 'Home', hub: 1, at: [300, 300], path: 'Home.md', body: 'The front door of the vault. It links out to every area, so any agent can start here and find its way.', who: 'Read by: every new chat' },
+    north: { n: 'North Star', at: [300, 120], path: 'North Star.md', body: 'My goals and current priorities in one place: landing a job after graduation comes first.', who: 'Read by: HQ, to decide what matters most' },
+    portfolio: { n: 'Portfolio', at: [470, 200], path: 'Projects/Portfolio', body: 'What the site is, how it\'s built, what\'s waiting on me, and a work log of every change.', who: 'Read by: the Portfolio lead, before every task' },
+    crates: { n: 'Crates', at: [520, 330], path: 'Projects/Crates', body: 'The music app\'s plan, what\'s live, and the rules that keep its real users\' data safe.', who: 'Read by: the Crates lead' },
+    runlab: { n: 'Run Lab', at: [455, 455], path: 'Projects/Run Lab', body: 'My running app: how it pulls runs, my training plan, and open to-dos.', who: 'Read by: the Run Lab lead' },
+    school: { n: 'School', at: [140, 210], path: 'School/', body: 'Class notes, slides and due dates, one folder per class.', who: 'Read by: the School lead, for study guides' },
+    ideas: { n: 'Ideas', at: [110, 370], path: 'Ideas/', body: 'Everything I capture from my phone, sorted into folders automatically. 391 ideas so far.', who: 'Filled by: Yapper, every 30 minutes' },
+    jobs: { n: 'Job Search', at: [185, 485], path: 'Job Search/', body: 'Target companies, applications, cover letters and interview prep.', who: 'Read by: the Job Search lead' },
+    approvals: { n: 'Approvals', at: [330, 520], path: 'Virgil/command/approvals.md', body: 'The one list of finished work waiting for my yes, each item with its proof attached.', who: 'Written by: every lead. Read by: HQ and me' }
+  };
+  var LINKS = [['home', 'north'], ['home', 'portfolio'], ['home', 'crates'], ['home', 'runlab'], ['home', 'school'], ['home', 'ideas'], ['home', 'jobs'], ['home', 'approvals'], ['north', 'jobs'], ['north', 'portfolio'], ['portfolio', 'approvals'], ['crates', 'approvals'], ['runlab', 'approvals'], ['ideas', 'crates'], ['ideas', 'portfolio'], ['school', 'jobs'], ['portfolio', 'crates']];
+  var graph = document.getElementById('graph'), note = document.getElementById('note'), lnEls = [], ndEls = {};
+  (function () {
+    var svg = S('svg', { viewBox: '40 60 540 520' });
+    // small unnamed notes around each area, so it reads like a real vault graph
+    var seed = 3; function r() { seed = (seed * 16807) % 2147483647; return seed / 2147483647; }
+    Object.keys(NOTES).forEach(function (k) {
+      if (k === 'home') return; var c = NOTES[k].at;
+      for (var i = 0; i < 6; i++) { var a = r() * 6.28, d = 28 + r() * 26, x = c[0] + Math.cos(a) * d, y = c[1] + Math.sin(a) * d;
+        svg.appendChild(S('line', { x1: c[0], y1: c[1], x2: x, y2: y, stroke: 'rgba(240,237,232,.12)', 'stroke-width': 1 })); svg.appendChild(S('circle', { cx: x, cy: y, r: 2.6, fill: 'rgba(240,237,232,.35)' })); }
+    });
+    LINKS.forEach(function (l) { var a = NOTES[l[0]].at, b = NOTES[l[1]].at, e = S('line', { x1: a[0], y1: a[1], x2: b[0], y2: b[1], class: 'ln' }); e._l = l; svg.appendChild(e); lnEls.push(e); });
+    Object.keys(NOTES).forEach(function (k) {
+      var n = NOTES[k], g = S('g', { class: 'nd' + (n.hub ? ' hub' : ''), tabindex: 0, role: 'button', 'aria-label': n.n });
+      g.appendChild(S('circle', { cx: n.at[0], cy: n.at[1], r: n.hub ? 20 : 12 })); g.appendChild(T(n.at[0], n.at[1] + (n.hub ? 40 : 30), n.n));
+      g.onclick = function () { pickNote(k); }; g.onkeydown = function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pickNote(k); } };
+      if (matchMedia('(hover:hover)').matches) g.onmouseenter = function () { pickNote(k); };
+      svg.appendChild(g); ndEls[k] = g;
+    });
+    graph.appendChild(svg);
+  })();
+  function pickNote(k) {
+    var n = NOTES[k], near = [k];
+    lnEls.forEach(function (e) { var on = e._l.indexOf(k) > -1; e.classList.toggle('on', on); if (on) near.push(e._l[0] === k ? e._l[1] : e._l[0]); });
+    Object.keys(ndEls).forEach(function (j) { ndEls[j].classList.toggle('on', j === k); ndEls[j].classList.toggle('fade', near.indexOf(j) < 0); });
+    var links = near.slice(1).map(function (j) { return '<span class="lk">[[' + NOTES[j].n + ']]</span>'; }).join(' ');
+    note.innerHTML = '<div class="path">' + n.path + '</div><h4>' + n.n + '</h4><p>' + n.body + '</p><p style="margin-top:.7rem">Links to ' + links + '</p><div class="who">' + n.who + '</div>';
+  }
+  pickNote('portfolio');
+
+  /* ---------- 3. the stack ---------- */
+  var LAYERS = [
+    ['Where I work', 'every project', ['Claude Code', 'Obsidian vault', 'Git and GitHub']],
+    ['Languages', 'what it\'s written in', ['TypeScript', 'JavaScript', 'Python', 'Swift', 'HTML and CSS']],
+    ['Frameworks', 'building blocks', ['Next.js and React', 'Tailwind', 'Three.js', 'GSAP', 'Phaser', 'Remotion', 'Flask']],
+    ['Data', 'where things are kept', ['Postgres on Neon', 'Prisma', 'SQLite', 'Notes in the vault']],
+    ['Media', 'video and sound', ['ffmpeg', 'yt-dlp', 'Whisper on device', 'Pillow', 'Web Audio']],
+    ['Live on', 'where it ships', ['Vercel', 'GitHub Pages', 'This Mac']]
+  ];
+  var BASE = ['Claude Code', 'Obsidian vault', 'Git and GitHub'];
+  var PROJ = {
+    'Portfolio': [['HTML and CSS', 'JavaScript', 'Three.js', 'GSAP', 'Phaser', 'GitHub Pages'], 'Plain HTML, CSS and JavaScript with no build step. Three.js draws the dot field, GSAP smooths the motion, Phaser runs Trackz, and GitHub Pages hosts it.'],
+    'Crates': [['TypeScript', 'Next.js and React', 'Tailwind', 'Prisma', 'Postgres on Neon', 'Vercel'], 'A full web app with real users: Next.js for the pages, Prisma talking to a Postgres database on Neon, and Vercel hosting it.'],
+    'Lineup': [['TypeScript', 'Next.js and React', 'Prisma', 'Postgres on Neon'], 'Same core as Crates: a typed Next.js app with player and coach accounts stored in Postgres.'],
+    'Run Lab': [['Python', 'Flask', 'SQLite', 'JavaScript', 'GitHub Pages', 'This Mac'], 'A small Python server and a single-file database on my Mac, plus a copy on GitHub Pages so it works from anywhere.'],
+    'The Basement': [['JavaScript', 'Three.js', 'Web Audio', 'Python', 'Swift', 'This Mac'], 'A 3D room drawn with Three.js. Every sound is made in code, and Swift wraps it as a Mac app.'],
+    'Uncrowned app': [['TypeScript', 'Next.js and React', 'Prisma', 'Postgres on Neon', 'Vercel'], 'A fight-night app built as a pitch, with a daily job on Vercel that refreshes the data.'],
+    'Yapper': [['TypeScript', 'Next.js and React', 'Postgres on Neon', 'Vercel', 'yt-dlp', 'Notes in the vault'], 'A phone shortcut posts to a web app on Vercel, and my Mac pulls each idea into the vault as a sorted note.'],
+    'Clip Kit': [['Python', 'ffmpeg', 'yt-dlp', 'Whisper on device', 'Pillow', 'This Mac'], 'Python scripts that find the loud moments in long streams, transcribe them on my Mac, and cut captioned clips with ffmpeg.'],
+    'What-if videos': [['TypeScript', 'Remotion', 'Three.js', 'ffmpeg'], 'Short animated explainers built in code: Remotion turns React and Three.js scenes into video.']
+  };
+  var picker = document.getElementById('picker'), layers = document.getElementById('layers'), what = document.getElementById('what'), chipEls = {};
+  LAYERS.forEach(function (L) {
+    var row = document.createElement('div'); row.className = 'layer';
+    row.innerHTML = '<h3>' + L[0] + '<small>' + L[1] + '</small></h3>';
+    var chips = document.createElement('div'); chips.className = 'chips';
+    L[2].forEach(function (c) { var s = document.createElement('span'); s.className = 'chip' + (BASE.indexOf(c) > -1 ? ' base' : ''); s.textContent = c; chips.appendChild(s); chipEls[c] = s; });
+    row.appendChild(chips); layers.appendChild(row);
+  });
+  Object.keys(PROJ).forEach(function (p) {
+    var b = document.createElement('button'); b.type = 'button'; b.textContent = p; b.setAttribute('aria-pressed', 'false');
+    b.onclick = function () { pickProj(p); }; picker.appendChild(b);
+  });
+  function pickProj(p) {
+    [].forEach.call(picker.children, function (b) { b.setAttribute('aria-pressed', b.textContent === p ? 'true' : 'false'); });
+    Object.keys(chipEls).forEach(function (c) { chipEls[c].classList.toggle('on', PROJ[p][0].indexOf(c) > -1); });
+    what.innerHTML = '<b>' + p + ':</b> ' + PROJ[p][1];
+  }
+  pickProj('Crates');
+
+  /* ---------- 4. tokens ---------- */
+  var RUNS = [
+    ['A small fix', [30, 34, 18, 18], [30, 8, 0, 6]],
+    ['A new feature', [52, 26, 12, 10], [52, 8, 2, 4]],
+    ['A long day of work', [40, 30, 20, 10], [40, 9, 3, 4]]
+  ], KIND = ['task', 'read', 'loop', 'tools'], NAME = ['the work', 're-reading', 'retries', 'tools'];
+  var meter = document.getElementById('meter'), rows = [];
+  RUNS.forEach(function (r) {
+    var row = document.createElement('div'); row.className = 'run';
+    var bar = document.createElement('div'); bar.className = 'bar'; var segs = [];
+    KIND.forEach(function (k, i) { var s = document.createElement('div'); s.className = 'seg ' + k; s.textContent = NAME[i]; bar.appendChild(s); segs.push(s); });
+    var num = document.createElement('span'); num.className = 'num';
+    row.innerHTML = '<span>' + r[0] + '</span>'; row.appendChild(bar); row.appendChild(num); meter.appendChild(row); rows.push([r, segs, num]);
+  });
+  function setTE(on) {
+    document.getElementById('teOn').setAttribute('aria-pressed', on); document.getElementById('teOff').setAttribute('aria-pressed', !on);
+    rows.forEach(function (x) {
+      var v = on ? x[0][2] : x[0][1], tot = v.reduce(function (a, b) { return a + b; });
+      x[1].forEach(function (s, i) { s.style.flexBasis = v[i] + '%'; s.style.opacity = v[i] < 3 ? 0 : 1; });
+      x[2].textContent = tot + '%';
+    });
+  }
+  document.getElementById('teOn').onclick = function () { setTE(true); }; document.getElementById('teOff').onclick = function () { setTE(false); };
+  setTE(false);
+
+  addEventListener('resize', function () { if (phone() !== wasPhone) { wasPhone = phone(); drawOrch(); } });
+
+  /* ---------- table of contents: mark the section on screen ---------- */
+  var toc = [].slice.call(document.querySelectorAll('.toc a'));
+  var io = new IntersectionObserver(function (es) {
+    es.forEach(function (e) { if (!e.isIntersecting) return; toc.forEach(function (a) { if (a.hash === '#' + e.target.id) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); }); });
+  }, { rootMargin: '-45% 0px -50% 0px' });
+  toc.forEach(function (a) { var sec = document.querySelector(a.hash); if (sec) io.observe(sec); });
+})();
+</script>
+</body>
+</html>

@@ -345,28 +345,10 @@ SITE_CONFIG.stage = {
       demo: { img: "trackz.jpg", mini: "trackz-mini.mp4", href: "game/index.html", label: "Play the game" } },
     { sym: "runlab", title: "Run Lab", role: "Training app", short: true,
       text: "Pulls every run from Strava, works out my paces, plans toward a race, and lines each run up with what I was listening to.",
-      demo: { img: "runlab.jpg", alt: "Run Lab's race-time calculator", href: "https://hicksjack14.github.io/run-lab/", label: "Open the app" } }
-  ],
-  // Workflow tab (draft): how Jack builds. Each step's dot picture is assets/dots/wf-*.svg.
-  // items: a numbered list under the text. chips: small tags.
-  workflow: [
-    { sym: "wf-capture", title: "It starts with a thought", role: "Capture", short: true,
-      text: "Most ideas show up late at night on my phone. I send them to Yapper, an idea inbox I built. Every 30 minutes my Mac pulls them down, sorts them and files each one as a note. 391 ideas so far." },
-    { sym: "wf-vault", title: "Everything lives in one place", role: "Memory", short: true,
-      text: "My vault is one folder of plain text notes: projects, classes, ideas, plans and logs, 1,274 notes and counting. Every agent reads it before it starts, so nobody begins from zero." },
-    { sym: "wf-hq", title: "One chat runs the rest", role: "Command", short: true,
-      text: "Virgil HQ is the one place I talk. It doesn't build anything. It knows what every project is doing, sends my request where it belongs with my exact words attached, and brings back only what needs me." },
-    { sym: "wf-leads", title: "A lead for every project", role: "Leads", short: true,
-      text: "Each project has its own lead chat, 21 right now. A lead turns what I asked for into a written list of what \"done\" means before any work starts, then checks the work against it." },
-    { sym: "wf-workers", title: "Workers do one job each", role: "Workers", short: true,
-      text: "Leads hand single tasks to workers, often several at once. A worker does only its task, saves proof (a screenshot or the real file) and checks it line by line against my words. 444 proof files so far." },
-    { sym: "wf-gate", title: "Nothing ships without my yes", role: "Approval", short: true,
-      text: "Finished work lands on one approval list with its proof. The lead checks it first, so I only see work that's ready. I say yes or send it back in my own words. Publishing, pushing code and sending anything as me always wait for me." },
-    { sym: "wf-ship", title: "Then it goes live", role: "Ship", short: true,
-      text: "On a yes, the lead merges the work and I push it live myself. Everything in Work and Personal came through this, from Crates and Lineup to the Basement and this site.",
-      chips: ["Claude Code", "Helper agents in parallel", "Obsidian vault", "TypeScript", "Python", "JavaScript", "Swift", "Next.js and React", "Three.js", "Remotion", "Postgres on Neon", "Vercel", "GitHub Pages", "ffmpeg", "Whisper on device"] },
-    { sym: "wf-rules", title: "Rules I build by", role: "Rules", short: true,
-      items: ["My exact words travel with every task.", "\"Done\" is written down before work starts.", "Every result comes with proof I can look at.", "Nothing posts, ships or gets pushed without my yes.", "Secrets stay on my machine.", "Agents earn freedom. Everyone starts at zero."] }
+      demo: { img: "runlab.jpg", alt: "Run Lab's race-time calculator", href: "https://hicksjack14.github.io/run-lab/", label: "Open the app" } },
+    { sym: "wf-workers", title: "Want to know how I build?", role: "My workflow", short: true,
+      text: "Every project above came out of one system: a crew of AI agents I run, a vault of notes they all read, and one rule that nothing ships without my yes.",
+      href: "workflow.html", hrefLabel: "See how it works" }
   ],
   // The resume's left side: logo on top, then this underneath. Keyed by the row's data-sym.
   // clip + poster (assets/demos/) loop silently. photos (assets/resume/). tall: upright picture. text: a line or two.
