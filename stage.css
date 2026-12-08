@@ -444,3 +444,6 @@ body{-webkit-text-size-adjust:100%}
   #stage .st-about .st-slot{position:static;height:44svh}
   #stage .st-about .st-who img{width:7.2rem;margin:.3rem 1rem .6rem 0}
 }
+/* About without a photo: one clean text column under the heading */
+#stage .st-about .st-who{margin-top:1.6rem}
+#stage .st-about .st-body p+p{margin-top:1.1em}
