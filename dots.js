@@ -226,12 +226,14 @@
     var h = document.getElementById('landingName'), rg = document.createRange(); rg.selectNodeContents(h);
     if (scrollY > 10) { endIntro(); return; }
     fromName(h, rg); load('A', 'name', rg); S.A.w = 1; u.nh.value = lib.name.h;
-    intro = { t: 0, fast: 1 }; u.ring.value = -600; clearTimeout(window._introSafe);
+    intro = { t: 0, fast: 1 }; u.ring.value = -600;
+    // A wall clock backs up the frame loop: if frames stall (background tab, lost GPU), the page still shows.
+    clearTimeout(window._introSafe); window._introSafe = setTimeout(function () { if (intro) endIntro(); else show('done'); }, T.end + 2500);
     ['wheel', 'touchmove', 'keydown', 'pointerdown', 'scroll'].forEach(function (e) { addEventListener(e, skip, { passive: true }); });
   }
   function skip() { if (!intro || intro.fast > 1) return; intro.fast = 3; intro.t = Math.max(intro.t, T.set + 350); show('done'); }
   function endIntro() {
-    intro = null; S.A.id = S.A.el = null; S.A.w = 0; u.pour.value = u.calm.value = u.ringA.value = 0; u.ring.value = 1e5; show('done');
+    clearTimeout(window._introSafe); intro = null; S.A.id = S.A.el = null; S.A.w = 0; u.pour.value = u.calm.value = u.ringA.value = 0; u.ring.value = 1e5; show('done');
     ['wheel', 'touchmove', 'keydown', 'pointerdown', 'scroll'].forEach(function (e) { removeEventListener(e, skip); });
   }
   function stepIntro(ms) {
