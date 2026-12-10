@@ -255,7 +255,7 @@ footer{padding:3rem var(--gut) 3rem;font-size:.75rem;color:var(--dim)}
 <canvas id="dots" class="dots-canvas" aria-hidden="true"></canvas>
 <header class="top">
   <a class="back" href="index.html#personal">Back to portfolio</a>
-  <nav class="toc" aria-label="On this page"><a href="#agents">Agents</a><a href="#memory">Memory</a><a href="#stack">Stack</a><a href="#tokens">TokenEconomizer</a></nav>
+  <nav class="toc" aria-label="On this page"><a href="#agents">Agents</a><a href="#memory">Memory</a><a href="#stack">Stack</a><a href="#tokens">Tokens</a></nav>
 </header>
 
 <main>
@@ -356,23 +356,23 @@ footer{padding:3rem var(--gut) 3rem;font-size:.75rem;color:var(--dim)}
   <div class="wrap">
     <div class="lgrid">
       <div class="lhead rv">
-      <span class="tag c-proof"><i></i>TokenEconomizer</span>
+      <span class="tag c-proof"><i></i>Tokens</span>
       <h2 id="h4a">Keeping it fast</h2>
-      <p class="intro">AI reads in <b>tokens</b>, small pieces of words, and every token counts against my plan's limit. A team of agents burns through them fast. <b>TokenEconomizer</b>, an open-source plugin from Microsoft, cuts the waste. Flip it on and see where the savings come from.</p>
+      <p class="intro">AI reads in <b>tokens</b>, small pieces of words, and every token counts against my plan's limit. A team of agents burns through them fast, so the whole setup is built to spend them well. The memory only pulls what a task needs, so an agent has enough context to do the job right without getting buried in information. I get there with a lot of skills and workflows working together, not one tool. Switch to <b>Just enough</b> to see where the savings come from.</p>
     </div>
       <div class="st-slot" aria-hidden="true"></div>
     </div>
     <div class="tok rv">
       <div class="meter">
-        <div class="toggle" role="group" aria-label="TokenEconomizer"><button type="button" id="teOff" class="press" aria-pressed="true">Without it</button><button type="button" id="teOn" class="press" aria-pressed="false">With it</button></div>
+        <div class="toggle" role="group" aria-label="Token efficiency"><button type="button" id="teOff" class="press" aria-pressed="true">Everything</button><button type="button" id="teOn" class="press" aria-pressed="false">Just enough</button></div>
         <div id="runs" style="display:grid;gap:.9rem"></div>
         <div class="key"><span><i style="background:var(--hq)"></i>The actual work</span><span><i style="background:var(--lead)"></i>Re-reading files</span><span><i style="background:var(--proof)"></i>Failed retries</span><span><i style="background:var(--live)"></i>Unused tool lists</span></div>
         <p class="small">An illustration of where savings come from, not a measurement.</p>
       </div>
       <div class="feats">
-        <div class="feat" style="--c:var(--lead)"><h3>Microskills</h3>When an agent learns something about a project, like how to run its tests, it saves a short note and reads that next time instead of exploring everything again.</div>
-        <div class="feat" style="--c:var(--proof)"><h3>Loop guard</h3>If an agent keeps trying the same thing and failing, it gets stopped and pushed to try something different.</div>
-        <div class="feat" style="--c:var(--live)"><h3>Tool prune</h3>Every connected tool is described to the AI at the start of a chat. This finds the ones a project never uses and, with my OK, leaves them out.</div>
+        <div class="feat" style="--c:var(--lead)"><h3>Only what it needs</h3>An agent reads the notes for its task and skips the rest. When it learns something about a project, like how to run its tests, it saves a short note so the next one doesn't explore it all again.</div>
+        <div class="feat" style="--c:var(--proof)"><h3>Skills</h3>Jobs I do a lot, like checking a site before it ships, run from a written skill with the steps already worked out. And if an agent keeps failing the same way, it gets stopped and pushed to try something different.</div>
+        <div class="feat" style="--c:var(--live)"><h3>Fewer tools</h3>Every connected tool is described to the AI at the start of a chat. Tools a project never uses get left out, with my OK.</div>
       </div>
     </div>
   </div>
