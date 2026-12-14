@@ -57,25 +57,29 @@
     io.observe(box);
   }
 
-  /* ---------- Lineup: ribbon L + amber "i" (the L and the dot read as "Li"), then N E U P draw in ---------- */
+  /* ---------- Lineup: a coach's play diagram that lines up into the word. Player 1 appears, his run line draws the L
+     and ends in an arrow, the pass travels dot by dot to player 2 (ping), a defender X marks the gap. Then the diagram
+     clears: the run line stays as the L, player 2 slides over to become the dot of an i, the i's stem rises, N E U P draw in.
+     Base state (no animation) is the finished "LiNEUP"; the diagram-only parts (.lg-dg) exist only while it plays. ---------- */
   function lineup(host, opts) {
     opts = opts || {};
     var id = 'lgl' + (++uid), box = h('div', 'lg lg-lineup' + (opts.idle ? ' lg--idle' : '') + (opts.clean ? ' lg--clean' : '') + (opts.size ? ' lg--' + opts.size : ''));
     box.setAttribute('role', 'img'); box.setAttribute('aria-label', 'Lineup');
-    var svg = s('svg', { viewBox: '120 80 360 350', 'class': 'lg-mark' });
-    var defs = s('defs', {}, svg);
-    var g = s('linearGradient', { id: id + 'r', x1: 0, y1: 1, x2: 1, y2: 0 }, defs);
-    [['0', '#4897CB'], ['.6', '#89CEF6'], ['1', '#DCF2FF']].forEach(function (st) { s('stop', { offset: st[0], 'stop-color': st[1] }, g); });
-    var a = s('linearGradient', { id: id + 'a', x1: 0, y1: 0, x2: 1, y2: 1 }, defs);
-    s('stop', { offset: 0, 'stop-color': '#DCF2FF' }, a); s('stop', { offset: 1, 'stop-color': '#89CEF6' }, a);
-    s('path', { 'class': 'lg-ribbon', pathLength: 1, d: 'M178 120 V338 Q178 384 224 384 H300 Q334 384 352 354 L388 292', fill: 'none', stroke: 'url(#' + id + 'r)', 'stroke-width': 54, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, svg);
-    s('path', { 'class': 'lg-sheen', pathLength: 1, d: 'M178 120 V338 Q178 384 224 384 H300', fill: 'none', stroke: '#fff', 'stroke-opacity': .22, 'stroke-width': 10, 'stroke-linecap': 'round' }, svg);
-    var dot = s('g', { 'class': 'lg-dot' }, svg);
-    s('circle', { 'class': 'lg-halo', cx: 408, cy: 214, r: 29, fill: '#89CEF6' }, dot);
-    var fl = s('g', { 'class': 'lg-float' }, dot);
-    s('circle', { cx: 408, cy: 214, r: 29, fill: 'url(#' + id + 'a)' }, fl);
+    var svg = s('svg', { viewBox: '30 8 162 172', 'class': 'lg-mark' });
+    var g = s('linearGradient', { id: id + 'r', x1: 0, y1: 0, x2: 1, y2: 1 }, s('defs', {}, svg));
+    [['0', '#89CEF6'], ['1', '#89CEF6']].forEach(function (st) { s('stop', { offset: st[0], 'stop-color': st[1] }, g); });
+    var grow = s('g', { 'class': 'lg-grow' }, svg);   /* the L + i: grows to the lettering's height as the diagram clears */
+    s('path', { 'class': 'lg-run', pathLength: 1, d: 'M58 52 V128 Q58 156 86 156 H140', fill: 'none', stroke: 'url(#' + id + 'r)', 'stroke-width': 15, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, grow);
+    s('path', { 'class': 'lg-pop lg-dg lg-head', d: 'M144 142 L168 156 L144 170 Z', fill: '#89CEF6', stroke: '#89CEF6', 'stroke-width': 6, 'stroke-linejoin': 'round' }, svg);
+    for (var k = 0; k < 5; k++) { var t = (k + 1) / 6; s('circle', { 'class': 'lg-pop lg-dg lg-pd', style: '--i:' + k, cx: (72 + 72 * t).toFixed(1), cy: (39 + 40 * t).toFixed(1), r: 3.6, fill: '#4897CB' }, svg); }
+    s('path', { 'class': 'lg-pop lg-dg lg-x', d: 'M104 98 l14 14 m0 -14 l-14 14', stroke: '#4897CB', 'stroke-width': 6, 'stroke-linecap': 'round' }, svg);
+    s('circle', { 'class': 'lg-pop lg-dg lg-p1', cx: 58, cy: 32, r: 15, fill: 'none', stroke: '#DCF2FF', 'stroke-width': 6 }, svg);
+    s('circle', { 'class': 'lg-halo', cx: 158, cy: 86, r: 15, fill: '#89CEF6' }, svg);
+    s('circle', { 'class': 'lg-pop lg-dg lg-p2', cx: 158, cy: 86, r: 15, fill: 'none', stroke: '#DCF2FF', 'stroke-width': 6 }, svg);
+    s('path', { 'class': 'lg-stem', pathLength: 1, d: 'M174 156 V118', fill: 'none', stroke: '#89CEF6', 'stroke-width': 15, 'stroke-linecap': 'round' }, grow);
+    s('circle', { 'class': 'lg-pop lg-idot', cx: 174, cy: 90, r: 11, fill: '#89CEF6' }, grow);
     box.appendChild(svg);
-    var w = wordSVG('NEUP', { stroke: 15, gap: 20, color: '#89CEF6' }); w.classList.add('lg-w--lineup'); box.appendChild(w);
+    var w = wordSVG('NEUP', { stroke: 11, gap: 18, color: '#89CEF6' }); w.classList.add('lg-w--lineup'); box.appendChild(w);
     host.appendChild(box); arm(box, opts); return box;
   }
 

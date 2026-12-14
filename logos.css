@@ -15,17 +15,36 @@
 .lg-spin { transform-origin: 256px 212px; }
 
 /* per-logo lettering size + glow */
-.lg-w--lineup { height: calc(var(--h) * .9475); margin-bottom: calc(var(--h) * -.036); --glow: rgba(72,151,203,.55); filter: drop-shadow(0 0 calc(var(--h) * .07) var(--glow)); }
+.lg-w--lineup { height: calc(var(--h) * .829); margin-top: calc(var(--h) * .116); --glow: rgba(72,151,203,.45); filter: drop-shadow(0 0 calc(var(--h) * .07) var(--glow)); }
 .lg-w--runlab { height: calc(var(--h) * .52); --glow: rgba(125,217,252,.5); filter: drop-shadow(0 0 calc(var(--h) * .06) var(--glow)); }
 .lg-w--crates { height: calc(var(--h) * .5); --glow: rgba(179,248,53,.45); filter: drop-shadow(0 0 calc(var(--h) * .06) var(--glow)); }
 
-/* ---- Lineup: ribbon .0-.95s, player passed up .6-1.5s, halo 1.45s, N-E-U-P drawn from 1.0s ---- */
-.lg-lineup.go .lg-ribbon { animation: lg-draw .95s var(--lg-io) backwards; }
-.lg-lineup.go .lg-sheen { animation: lg-draw .95s var(--lg-io) .1s backwards; }
-.lg-lineup.go .lg-dot { animation: lg-pass .9s var(--lg-ease) .6s backwards; }
-.lg-lineup.go .lg-halo { animation: lg-ping 1.5s var(--lg-ease) 1.45s backwards; }
-.lg-lineup.go .lg-l { animation: lg-draw .6s var(--lg-io) calc(1s + var(--i) * .17s) backwards, lg-flash .8s ease calc(1.65s + var(--i) * .17s); }
-.lg-lineup.lg--idle.go .lg-float { animation: lg-float 3.6s ease-in-out 2.6s infinite; }
+/* ---- Lineup: diagram plays .0-1.25s (player 1, run line, defender, pass dots, player 2 + ping, arrow),
+   clears 1.55-1.9s while player 2 slides into the i's dot and the stem rises, N-E-U-P draw from 1.85s ---- */
+.lg-pop { transform-box: fill-box; transform-origin: center; }
+.lg-run, .lg-stem { stroke-dasharray: 1; stroke-dashoffset: 0; }
+.lg-lineup .lg-dg { opacity: 0; }
+/* L + i scale about the L's centre-left so they match N E U P's cap height (1.087 = lettering height / L height) */
+.lg-lineup .lg-grow { transform-origin: 58px 104px; transform: scale(1.087); }
+.lg-lineup.go .lg-grow { animation: lg-grow .5s var(--lg-io) 1.55s backwards; }
+@keyframes lg-grow { from { transform: none; } }
+.lg-lineup.go .lg-p1 { animation: lg-in .45s cubic-bezier(.34, 1.56, .64, 1) both, lg-out .35s ease 1.55s forwards; }
+.lg-lineup.go .lg-run { animation: lg-draw .75s var(--lg-io) .15s backwards; }
+.lg-lineup.go .lg-x { animation: lg-in .35s var(--lg-ease) .5s both, lg-out .35s ease 1.55s forwards; }
+.lg-lineup.go .lg-pd { animation: lg-in .22s var(--lg-ease) calc(.4s + var(--i) * .07s) both, lg-out .3s ease calc(1.55s + var(--i) * .03s) forwards; }
+.lg-lineup.go .lg-p2 { animation: lg-in .5s cubic-bezier(.34, 1.56, .64, 1) .78s both, lg-p2out .45s var(--lg-io) 1.55s forwards; }
+.lg-lineup.go .lg-halo { animation: lg-ping0 1.3s var(--lg-ease) 1s backwards; }
+.lg-lineup.go .lg-head { animation: lg-in .3s cubic-bezier(.34, 1.56, .64, 1) .86s both, lg-out .3s ease 1.55s forwards; }
+.lg-lineup.go .lg-idot { animation: lg-idot .45s var(--lg-io) 1.55s backwards; }
+.lg-lineup.go .lg-stem { animation: lg-draw0 .4s var(--lg-io) 1.6s backwards; }
+.lg-lineup.go .lg-l { animation: lg-draw0 .5s var(--lg-io) calc(1.85s + var(--i) * .11s) backwards, lg-flash .8s ease calc(2.35s + var(--i) * .11s); }
+@keyframes lg-draw0 { 0% { stroke-dashoffset: 1; opacity: 0; } 1% { opacity: 1; } 100% { stroke-dashoffset: 0; } }
+.lg-lineup .lg-mark { filter: drop-shadow(0 0 calc(var(--h) * .07) rgba(72,151,203,.45)); }
+.lg--clean .lg-mark { filter: none; }
+@keyframes lg-in { from { opacity: 0; transform: scale(.15); } to { opacity: 1; transform: none; } }
+@keyframes lg-out { from { opacity: 1; } to { opacity: 0; } }
+@keyframes lg-p2out { from { opacity: 1; transform: none; } to { opacity: 0; transform: translate(16px, 4px) scale(.7); } }
+@keyframes lg-idot { from { opacity: 0; transform: translate(-16px, -4px) scale(1.35); } }
 
 /* ---- Run Lab: outer ring .0-.95s, inner ring .25-1.1s, marker lap .55-2.1s, RUN LAB drawn from .9s ---- */
 .lg-runlab.go .lg-ring--o { animation: lg-draw .95s var(--lg-io) backwards; }
@@ -45,6 +64,9 @@
 @keyframes lg-draw { from { stroke-dashoffset: 1; } }
 @keyframes lg-flash { 50% { filter: brightness(2.4); } }
 @keyframes lg-pass { 0% { opacity: 0; transform: translate(-62px, 108px) scale(.35); } 25% { opacity: 1; } 100% { opacity: 1; transform: none; } }
+@keyframes lg-pop { from { opacity: 0; transform: scale(.15); } }
+@keyframes lg-rise { 0% { opacity: 0; transform: translateY(78px) scale(.3); } 30% { opacity: 1; } 100% { opacity: 1; transform: none; } }
+@keyframes lg-ping0 { 0% { opacity: 0; transform: scale(1); } 1% { opacity: .5; } 100% { opacity: 0; transform: scale(3.4); } }
 @keyframes lg-ping { from { opacity: .5; transform: scale(1); } to { opacity: 0; transform: scale(3.4); } }
 @keyframes lg-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-9px); } }
 @keyframes lg-lap { 0% { opacity: 0; transform: rotate(-320deg); } 12% { opacity: 1; } 100% { opacity: 1; transform: none; } }
