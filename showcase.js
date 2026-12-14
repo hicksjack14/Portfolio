@@ -83,6 +83,7 @@
     seen(flow, function () { flow.classList.add('sc-in'); }, 0.3);
     ch.appendChild(flow);
     var ap = appShowcase(d.app); ch._vids = [ap._video]; ch.appendChild(reveal(ap, 0));
+    if (d.stills) ch.appendChild(stillsGrid(d.stills));
 
     // three sides: ruled lists, one column each
     var trio = h('div', 'sc-trio');
@@ -248,9 +249,17 @@
   function appShowcase(a) {
     var wrap = h('div', 'sc-app');
     var frame = h('div', 'sc-frame');
-    var bar = h('div', 'sc-frame-bar'); add(bar, h('i'), h('i'), h('i'), h('span', null, 'LINEUP \u00B7 APP PREVIEW \u00B7 CONCEPT')); frame.appendChild(bar);
+    if (a.night) wrap.classList.add('sc-app--night');
+    var bar = h('div', 'sc-frame-bar'); add(bar, h('i'), h('i'), h('i'), h('span', null, a.bar || 'LINEUP \u00B7 APP PREVIEW \u00B7 CONCEPT')); frame.appendChild(bar);
     var v = document.createElement('video'); v.muted = true; v.loop = true; v.setAttribute('playsinline', ''); v.preload = 'metadata'; if (a.poster) v.poster = a.poster; v.src = a.src;
+    if (a.label) v.setAttribute('aria-label', a.label);
     frame.appendChild(v);
+    // the loop plays silently; this button restarts it from the top with sound and the native controls
+    if (a.sound) {
+      var snd = h('button', 'sc-sound', a.sound); snd.type = 'button';
+      snd.addEventListener('click', function () { v._user = true; v.muted = false; v.loop = false; v.controls = true; v.currentTime = 0; v.play().catch(function () {}); snd.classList.add('gone'); snd.setAttribute('aria-hidden', 'true'); snd.tabIndex = -1; });
+      bar.appendChild(snd);
+    }
     var steps = h('div', 'sc-app-steps'); steps.style.setProperty('--n', a.steps.length); var els = a.steps.map(function (t, i) { var e = h('span', 'sc-app-step', t); e.setAttribute('data-i', i); steps.appendChild(e); return e; });
     add(wrap, frame, steps);
     var marks = (a.marks || []).concat([9999]);
@@ -260,10 +269,25 @@
     });
     if (reduce) { v.controls = true; v.removeAttribute('loop'); }
     else if ('IntersectionObserver' in window) {
-      var io = new IntersectionObserver(function (es) { es.forEach(function (en) { if (en.isIntersecting) { v.play().catch(function () {}); } else v.pause(); }); }, { root: scrollRoot, threshold: 0.35 });
+      var io = new IntersectionObserver(function (es) { es.forEach(function (en) { if (en.isIntersecting) { if (!v._user) v.play().catch(function () {}); } else v.pause(); }); }, { root: scrollRoot, threshold: 0.35 });
       io.observe(frame); observers.push(io);
     }
     wrap._video = v;
+    return wrap;
+  }
+
+  /* stills from the real app, in the order the story runs: coach, film, share, player, recruiter, phone */
+  function stillsGrid(st) {
+    var wrap = h('div', 'sc-stills'); wrap.appendChild(h('div', 'sc-label', st.label));
+    var grid = h('div', 'sc-stills-grid');
+    st.items.forEach(function (it, i) {
+      var fig = h('figure', 'sc-still');
+      var img = document.createElement('img'); img.src = it.src; img.alt = it.alt; img.loading = 'lazy'; img.decoding = 'async'; img.width = 1600; img.height = 900;
+      add(fig, img, h('figcaption', null, it.cap));
+      grid.appendChild(reveal(fig, i % 3));
+    });
+    wrap.appendChild(grid);
+    if (st.note) wrap.appendChild(h('p', 'sc-note', st.note));
     return wrap;
   }
 

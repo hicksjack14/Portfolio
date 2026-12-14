@@ -331,7 +331,7 @@ SITE_CONFIG.stage = {
   personal: [
     { sym: "lineup", title: "Lineup", role: "Co-creator and project lead",
       text: "A recruiting network for rugby. Players build a real profile, and coaches actually find them.",
-      demo: { img: "lineup.jpg", mini: "lineup-mini.mp4", full: "../work/lineup/media/lineup-showcase.mp4", label: "Watch the film" },
+      demo: { img: "lineup-trailer.jpg", mini: "lineup-trailer-mini.mp4", full: "../work/lineup/media/lineup-trailer.mp4", label: "Watch the trailer" },
       story: "LINEUP", storyLabel: "The case study" },
     { sym: "crates", title: "Crates", role: "Letterboxd for music",
       text: "Rate albums, build crates, and see what your friends are spinning. Live, with real users.",
@@ -372,7 +372,8 @@ SITE_CONFIG.showcases = {
       { when: "MAR 2026", title: "Lineup begins", text: "AI film analysis for rugby, shaped by five problems a coach sees every week." },
       { when: "MAY 2026", title: "The pitch film",  text: "A 58-second trailer, built in Remotion." },
       { when: "SEP 2026", title: "The network",     text: "Narrowed to one sport, one level, one clear user. Proposal presented." },
-      { when: "OCT 2026", title: "Three sides",     text: "Programs and coaching openings added, and the vision model tested on real match footage." }
+      { when: "OCT 2026", title: "Three sides",     text: "Programs and coaching openings added, and the vision model tested on real match footage." },
+      { when: "DEC 2026", title: "The film room",   text: "Coach breakdowns, shared moments and player-built highlight reels, in a new design." }
     ],
     lineup: {
       kicker: "CHAPTER 01 · NOW",
@@ -386,14 +387,28 @@ SITE_CONFIG.showcases = {
         { t: "CONNECT",        d: "The coach messages the player directly, in the app" }
       ],
       sides: [
-        { k: "PLAYERS",  items: ["Build a real profile: position, grad year, stats, team", "Link clips you already have (Hudl, YouTube, Vimeo)", "See exactly which coaches and programs viewed you", "Message coaches, or get messaged first"] },
+        { k: "PLAYERS",  items: ["Build a real profile: position, grad year, stats, team", "Link clips you already have (YouTube, Vimeo, any film site)", "See exactly which coaches and programs viewed you", "Message coaches, or get messaged first"] },
         { k: "COACHES",  items: ["Search and filter players by position, grad year and region", "Shortlist prospects and see who else is watching them", "Build a coach profile: experience, certifications, philosophy", "Apply to programs for coaching roles"] },
         { k: "PROGRAMS", items: ["An org page for your college, high school or academy", "Post coaching openings and review applicants", "Search and message coaches directly", "A verified badge so everyone knows it is real"] }
       ],
       watching: "Players know they're not shouting into the void. Coaches see real signal. That one feature is the difference between a listing site and a network.",
       scope: ["RUGBY FIRST", "ALL AGES", "EARLY DEVELOPMENT TO COLLEGE + PRO", "MORE SPORTS NEXT"],
-      app: { src: "assets/work/lineup/media/lineup-showcase.mp4", poster: "assets/work/lineup/media/lineup-showcase-poster.jpg",
-             steps: ["THE PROBLEM", "THREE SIDES", "POST", "GET DISCOVERED", "PROGRAMS", "SEE WHO'S WATCHING", "CONNECT", "AI TEST", "WHAT'S NEXT"], marks: [0, 9, 14, 19, 24, 30, 34, 37, 46] },
+      // Dec 2026 trailer (old film kept: lineup-showcase.mp4, steps THE PROBLEM..WHAT'S NEXT, marks 0,9,14,19,24,30,34,37,46)
+      app: { src: "assets/work/lineup/media/lineup-trailer.mp4", poster: "assets/work/lineup/media/lineup-trailer-poster.jpg", night: true,
+             bar: "LINEUP \u00B7 TRAILER \u00B7 0:58", sound: "WATCH WITH SOUND", label: "Lineup trailer: a coach breaks down match film, shares a moment, and a player's highlight reel reaches a recruiter",
+             steps: ["THE FILM", "MARK", "BREAKDOWN", "SHARE", "MY MOMENTS", "MY REEL", "RECRUITERS"], marks: [0, 6, 11.5, 22.6, 28.1, 35.8, 42.7] },
+      stills: {
+        label: "INSIDE THE FILM ROOM",
+        items: [
+          { src: "assets/work/lineup/media/still-1-match-room.jpg", alt: "The coach's match room: match film with drawn lines on the left, the list of marked moments on the right", cap: "The coach's match room. Every moment marked on the film, with the lines drawn on." },
+          { src: "assets/work/lineup/media/still-2-breakdown.jpg", alt: "A paused frame of match film with defensive lines drawn on and a teaching-moment caption", cap: "The breakdown Lineup writes for each moment, drawn from tracking every player." },
+          { src: "assets/work/lineup/media/still-3-share.jpg", alt: "The Share panel: pick players, add a line, send", cap: "The coach shares a teaching moment with the players in it, plus a line." },
+          { src: "assets/work/lineup/media/still-4-player-reel.jpg", alt: "A player's moments next to their highlight reel and a Publish button", cap: "Players see every moment they're in, then build their own reel from any play." },
+          { src: "assets/work/lineup/media/still-5-recruiter.jpg", alt: "A player's public profile with a highlight clip playing, lines drawn on", cap: "Recruiters watch the reel on the player's profile. Never the coach's note." },
+          { src: "assets/work/lineup/media/still-6-phone.jpg", alt: "Three phone screens: Today, My moments and My highlight reel", cap: "The same flow on a phone, where most players will see it." }
+        ],
+        note: "Real screens from the working app, running on demo data. Names are made up."
+      },
       legal: "Lineup: name, logo, lettering, concept and designs © 2026 Jack Hicks. All rights reserved. This page is a concept preview; sample names and data are fictional.",
       phase2: "Phase 2: upload raw match footage and computer vision cuts the highlights for you. The detection test is in chapter 03.",
       palette: [ { n: "NAVY", c: "#10203D" }, { n: "ICE BLUE", c: "#AFC6E9" }, { n: "AMBER", c: "#F2A93B" } ]
@@ -426,7 +441,7 @@ SITE_CONFIG.showcases = {
       detectVideo: "assets/work/lineup/media/detect-rfdetr.mp4",
       intro: "Lineup began as an AI film-analysis platform for rugby, built with the Syracuse men's rugby team as a test. It taught me the sport's real problems, and its computer vision is what will power Lineup's Phase 2 highlights.",
       trailer: { src: "assets/work/lineup/media/lineup-pitch-film.mp4", poster: "assets/work/lineup/media/lineup-pitch-poster.jpg", caption: "The pitch film, 58 seconds, built in Remotion" },
-      compare: { them: "HUDL", themPrice: "€10,000 / yr", themText: "Stores your footage.", us: "LINEUP", usText: "Watches it, then tells you what happened." },
+      compare: { them: "OTHER TOOLS", themPrice: "STORE IT.", themText: "Your footage sits in a folder.", us: "LINEUP", usText: "Watches it, then tells you what happened." },
       problems: [
         { t: "Decision-making under pressure", d: "Players struggle to read a closing defence and pick pass, kick or carry." },
         { t: "Skill execution",                d: "Passing, tackling and handling hold up in training and crack in matches." },
