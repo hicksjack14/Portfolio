@@ -65,17 +65,17 @@
     var svg = s('svg', { viewBox: '120 80 360 350', 'class': 'lg-mark' });
     var defs = s('defs', {}, svg);
     var g = s('linearGradient', { id: id + 'r', x1: 0, y1: 1, x2: 1, y2: 0 }, defs);
-    [['0', '#5E93F5'], ['.6', '#AFC6E9'], ['1', '#F2F7FF']].forEach(function (st) { s('stop', { offset: st[0], 'stop-color': st[1] }, g); });
+    [['0', '#4897CB'], ['.6', '#89CEF6'], ['1', '#DCF2FF']].forEach(function (st) { s('stop', { offset: st[0], 'stop-color': st[1] }, g); });
     var a = s('linearGradient', { id: id + 'a', x1: 0, y1: 0, x2: 1, y2: 1 }, defs);
-    s('stop', { offset: 0, 'stop-color': '#FFC766' }, a); s('stop', { offset: 1, 'stop-color': '#F2A93B' }, a);
+    s('stop', { offset: 0, 'stop-color': '#DCF2FF' }, a); s('stop', { offset: 1, 'stop-color': '#89CEF6' }, a);
     s('path', { 'class': 'lg-ribbon', pathLength: 1, d: 'M178 120 V338 Q178 384 224 384 H300 Q334 384 352 354 L388 292', fill: 'none', stroke: 'url(#' + id + 'r)', 'stroke-width': 54, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, svg);
     s('path', { 'class': 'lg-sheen', pathLength: 1, d: 'M178 120 V338 Q178 384 224 384 H300', fill: 'none', stroke: '#fff', 'stroke-opacity': .22, 'stroke-width': 10, 'stroke-linecap': 'round' }, svg);
     var dot = s('g', { 'class': 'lg-dot' }, svg);
-    s('circle', { 'class': 'lg-halo', cx: 408, cy: 214, r: 29, fill: '#F2A93B' }, dot);
+    s('circle', { 'class': 'lg-halo', cx: 408, cy: 214, r: 29, fill: '#89CEF6' }, dot);
     var fl = s('g', { 'class': 'lg-float' }, dot);
     s('circle', { cx: 408, cy: 214, r: 29, fill: 'url(#' + id + 'a)' }, fl);
     box.appendChild(svg);
-    var w = wordSVG('NEUP', { stroke: 15, gap: 20, color: '#AFC6E9' }); w.classList.add('lg-w--lineup'); box.appendChild(w);
+    var w = wordSVG('NEUP', { stroke: 15, gap: 20, color: '#89CEF6' }); w.classList.add('lg-w--lineup'); box.appendChild(w);
     host.appendChild(box); arm(box, opts); return box;
   }
 

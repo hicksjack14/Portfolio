@@ -15,7 +15,7 @@
 .lg-spin { transform-origin: 256px 212px; }
 
 /* per-logo lettering size + glow */
-.lg-w--lineup { height: calc(var(--h) * .9475); margin-bottom: calc(var(--h) * -.036); --glow: rgba(94,147,245,.55); filter: drop-shadow(0 0 calc(var(--h) * .07) var(--glow)); }
+.lg-w--lineup { height: calc(var(--h) * .9475); margin-bottom: calc(var(--h) * -.036); --glow: rgba(72,151,203,.55); filter: drop-shadow(0 0 calc(var(--h) * .07) var(--glow)); }
 .lg-w--runlab { height: calc(var(--h) * .52); --glow: rgba(125,217,252,.5); filter: drop-shadow(0 0 calc(var(--h) * .06) var(--glow)); }
 .lg-w--crates { height: calc(var(--h) * .5); --glow: rgba(179,248,53,.45); filter: drop-shadow(0 0 calc(var(--h) * .06) var(--glow)); }
 
