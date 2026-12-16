@@ -345,7 +345,7 @@ SITE_CONFIG.stage = {
       demo: { img: "trackz.jpg", mini: "trackz-mini.mp4", href: "game/index.html", label: "Play the game" } },
     { sym: "runlab", title: "Run Lab", role: "Training app", short: true,
       text: "Pulls every run from Strava, works out my paces, plans toward a race, and lines each run up with what I was listening to.",
-      demo: { img: "runlab.jpg", alt: "Run Lab's race-time calculator", href: "https://hicksjack14.github.io/run-lab/", label: "Open the app" } },
+      demo: { img: "runlab.jpg", alt: "Run Lab's race-time calculator", href: "runlab/index.html", label: "Try the demo" } },
     { sym: "wf-workers", title: "Want to know how I build?", role: "My workflow", short: true,
       text: "Every project above came out of one system: a crew of AI agents I run, a vault of notes they all read, and one rule that nothing ships without my yes.",
       href: "workflow.html", hrefLabel: "See how it works" }
