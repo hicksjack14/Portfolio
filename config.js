@@ -57,7 +57,7 @@ const SITE_CONFIG = {
     ],
     build: [
       { title: "Start with the feeling",
-        text: "Before any code, I wrote down the mood: vinyl at night. Warm near-black, real album art as the only color, one amber accent. Everything got built to serve that." },
+        text: "Before any code, I wrote down the mood: vinyl at night. Warm near-black, real album art as the only color, one bright accent. Everything got built to serve that." },
       { title: "Build it with Claude Code",
         text: "I planned the structure, wrote the prompts, read and edited the code, and pushed each piece until it felt right. Claude did a lot of the typing, but the decisions were mine. Next.js on the front, Tailwind for style, Framer Motion for movement." },
       { title: "Plug in real music data",
@@ -137,7 +137,7 @@ SITE_CONFIG.stage = {
     crown: { photos: [["uncrowned-desk.webp", "Jack Hicks in the Ariel Helwani Show studio"], ["uncrowned-crew.webp", "Jack Hicks with the Boys in the Back crew"]], text: "On air weekly for Boys in the Back, plus shadowing across every department." },
     espys: { text: "Escorted talent through the whole live broadcast on July 15, 2026, and moved more of them where they needed to be all night. A close look at live TV at full scale." },
     mh: { clip: "mh-deck.mp4", poster: "mh-deck.jpg", text: "Pitching honestav to UTA in person in New York. I also ran the rollout of three singles for Isabella Allon." },
-    otn: { clip: "lac-mini.mp4", poster: "lac.jpg", text: "Interviews I write myself, 15 to 30 minutes each. Before that I cut two to four cameras live and booked more than 10 artists." },
+    otn: { clip: "lac-mini.mp4", poster: "lac.jpg", text: "Interviews I write myself, 5 to 10 minutes each. Before that I cut two to four cameras live and booked more than 10 artists." },
     olered: { text: "A five-story music venue and restaurant in Nashville. I guided guests through events and supported artists and VIPs during nights like Spotify House at CMA Fest." },
     dorm: { clip: "dorm-mini.mp4", poster: "dorm-set.jpg", text: "tinyDORM, our stage for Syracuse student musicians. This one is ÉTN & Friends, May 2024." },
     syracuse: { text: "The Newhouse School of Public Communications: Television, Radio and Film on the Entertainment Business track, with minors in Business and History." },
@@ -166,7 +166,7 @@ SITE_CONFIG.pages = {
           text: ["I started on the board as Communications Coordinator and content creator, spending most of my time making content for our events. That meant going out on campus, getting students on camera, and building videos for events like Block Party.",
                  "In May 2026 I stepped into the role of Director of Social Media for the 2026-27 board, alongside Elenore Fresnel. Our goal is to bring something new to the board: creative content strategies that actually grow a following, and a data-driven approach to posting so that everything we put out is backed by what we know works."] },
         { dots: "count:700:+700", alt: "+700", title: "One dot for every new follower",
-          text: "12.6K in late August, 13.1K by September 25, 13.3K in late October. That was my first two months as Director of Social Media." },
+          text: "12.6K in late August, 13.1K by September 25, 13.3K in late October, all while I was Director of Social Media." },
         { dots: "bars:500,450:25", title: "One dot for every 1,000 engagements",
           labels: [["500K", "Aug 25 to Sep 25"], ["450K", "Sep 25 to Oct 25"]] },
         { photo: { src: "assets/work/university-union/block-party.webp", w: 1800, h: 1350, cap: "Myself with the socials board after a successful night at Block Party" } },
@@ -178,7 +178,7 @@ SITE_CONFIG.pages = {
       ] },
 
     { slug: "loud-and-clear", sym: "otn", title: ["Loud and", "Clear"], role: "Music journalist, Orange Television Network", when: "Jan 2025 to now, Syracuse",
-      lead: "I am the show's music journalist: I write my own questions and interview the talent for 15 to 30 minutes, and those interviews run in the same episodes as the performances.",
+      lead: "I am the show's music journalist: I write my own questions and interview the talent for 5 to 10 minutes, and those interviews run in the same episodes as the performances.",
       blocks: [
         { film: { img: "lac.jpg", mini: "lac-mini.mp4", full: "lac-full.mp4", label: "Watch the interview" } },
         { rows: [["Camera operator", "I started on Loud and Clear as a camera operator."],
