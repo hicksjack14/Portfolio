@@ -1,8 +1,8 @@
-/* NetViz: an animated network of people connecting with people (players = ice blue, coaches = amber).
+/* NetViz: an animated network of people connecting with people (players = ice blue, coaches = gold).
    NetViz.mount(host, { root })  Canvas 2D. Runs only while on screen and the tab is visible. Reduced motion draws one still frame. */
 (function () {
   var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var ICE = '175,198,233', AMBER = '242,169,59';
+  var ICE = '137,206,246', AMBER = '201,162,39';
 
   function mount(host, opts) {
     opts = opts || {};
@@ -13,7 +13,7 @@
     var nodes = [], links = [], mouse = null, connected = 0, last = 0, spawn = 0, running = false, raf = 0, inView = false;
     var counter = document.createElement('div'); counter.className = 'sc-net-count'; host.appendChild(counter);
     var legend = document.createElement('div'); legend.className = 'sc-net-legend';
-    [['PLAYERS', ICE], ['COACHES', AMBER], ['CONNECTIONS', null]].forEach(function (l) {
+    [['Players', ICE], ['Coaches', AMBER], ['Connections', null]].forEach(function (l) {
       var sp = document.createElement('span'); var i = document.createElement('i');
       if (l[1]) i.style.background = 'rgb(' + l[1] + ')'; else i.className = 'ln';
       sp.appendChild(i); sp.appendChild(document.createTextNode(l[0])); legend.appendChild(sp);
@@ -78,10 +78,10 @@
         var g = n.glow, c = n.coach ? AMBER : ICE;
         if (g > .02 || n.seen > .02) { ctx.fillStyle = 'rgba(' + AMBER + ',' + (g * .25 + n.seen * .12).toFixed(3) + ')'; ctx.beginPath(); ctx.arc(n.x, n.y, n.r + 6 + g * 14, 0, 6.283); ctx.fill(); }
         if (g > .02) { ctx.strokeStyle = 'rgba(' + AMBER + ',' + (g * .7).toFixed(3) + ')'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.arc(n.x, n.y, n.r + 4 + (1 - g) * 22, 0, 6.283); ctx.stroke(); }
-        ctx.fillStyle = 'rgb(' + (g > .3 ? AMBER : c) + ')'; ctx.beginPath(); ctx.arc(n.x, n.y, n.r + (n.coach ? 0 : g * 1.6), 0, 6.283); ctx.fill();
-        if (n.coach) { ctx.strokeStyle = 'rgba(' + AMBER + ',.45)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(n.x, n.y, n.r + 4, 0, 6.283); ctx.stroke(); }
+        ctx.fillStyle = 'rgb(' + (g > .3 ? AMBER : c) + ')'; var q = n.r + (n.coach ? 0 : g * 1.6); ctx.fillRect(n.x - q, n.y - q, q * 2, q * 2);
+        if (n.coach) { ctx.strokeStyle = 'rgba(' + AMBER + ',.45)'; ctx.lineWidth = 1; ctx.strokeRect(n.x - n.r - 4, n.y - n.r - 4, n.r * 2 + 8, n.r * 2 + 8); }
       });
-      counter.textContent = String(connected).padStart(2, '0') + ' CONNECTIONS MADE';
+      counter.textContent = connected + (connected === 1 ? ' connection made' : ' connections made');
     }
     function loop(t) {
       if (!running) return;

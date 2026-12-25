@@ -13,7 +13,8 @@
   // No WebGL: show each symbol as a plain picture instead (stage.css)
   function plain() {
     root.classList.add('no-dots'); root.classList.remove('intro');
-    $('[data-sym]').forEach(function (e) { var sl = e.querySelector('.st-slot'); if (sl) sl.style.backgroundImage = e.dataset.sym.indexOf('word:') ? 'url(' + src4(e.dataset.sym) + ')' : 'none'; });
+    var show = function (r) { $('[data-sym]', r).forEach(function (e) { var sl = e.querySelector('.st-slot'); if (sl) sl.style.backgroundImage = e.dataset.sym.indexOf(':') < 0 ? 'url(' + src4(e.dataset.sym) + ')' : 'none'; }); };
+    show(); window._dotsScope = function (r) { if (r) show(r); };
   }
   function src4(id) { return ('assets/dots/' + id + ({ lineup: '.svg', crates: '.svg', basement: '.svg', runlab: '.svg', claude: '.svg' }[id] || (id.indexOf('wf-') === 0 ? '.svg' : '.png'))) + '?v=11'; }
   if (!canvas || typeof THREE === 'undefined') { plain(); return; }
@@ -112,7 +113,7 @@
   var lib = {};
   // halftone portraits: one ink color, dot size carries the light
   var halftone = { face: 1 };
-  function sample(cv, tone) {
+  function sample(cv, tone, exact) {
     var w = cv.width, h = cv.height, d = cv.getContext('2d').getImageData(0, 0, w, h).data, m = Math.max(w, h);
     function run(step, keep) {
       var out = keep ? [] : 0, half = step / 2, n = 4;
@@ -130,8 +131,11 @@
       return out;
     }
     var lo = 1.5, hi = 80;
-    for (var t = 0; t < 22; t++) { var mid = (lo + hi) / 2; if (run(mid) > N) lo = mid; else hi = mid; }
-    var p = run(hi, true); p.sort(function (a, b) { return a[0] - b[0] || a[1] - b[1]; });
+    for (var t = 0; t < 22; t++) { var mid = (lo + hi) / 2; if (run(mid) >= (exact || N + 1)) lo = mid; else hi = mid; }
+    if (exact) hi = lo;
+    var p = run(hi, true);
+    if (exact) { p.sort(function (a, b) { return b[2] - a[2]; }); p.length = Math.min(p.length, exact); } // the thinnest edge dots go, so the count is true
+    p.sort(function (a, b) { return a[0] - b[0] || a[1] - b[1]; });
     // plain = no real color of its own (white marks and lettering)
     var sat = p.reduce(function (t, q) { return t + Math.max(q[3], q[4], q[5]) - Math.min(q[3], q[4], q[5]); }, 0) / p.length;
     return { p: p, step: hi / m, w: w / m, h: h / m, plain: sat < .12 ? 1 : 0, tone: tone ? 1 : 0 };
@@ -146,13 +150,40 @@
     });
   }
   function fromWord(id) {
-    var lines = id.slice(5).split('|'), cv = document.createElement('canvas'), c = cv.getContext('2d', { willReadFrequently: true });
+    // "word:ONE|TWO" is lettering. "count:700:+700" is lettering made of exactly 700 dots.
+    var c0 = id.match(/^count:(\d+):(.+)$/), lines = (c0 ? c0[2] : id.slice(5)).split('|'), cv = document.createElement('canvas'), c = cv.getContext('2d', { willReadFrequently: true });
     var font = '900 300px "Barlow Condensed"'; c.font = font;
     var w = Math.max.apply(0, lines.map(function (l) { return c.measureText(l).width + l.length * 10; }));
     cv.width = w + 8; cv.height = lines.length * 246 + 6; c.font = font; c.fillStyle = '#F0EDE8'; c.textAlign = 'center'; c.textBaseline = 'alphabetic';
     if ('letterSpacing' in c) c.letterSpacing = '8px';
     lines.forEach(function (l, i) { c.fillText(l, cv.width / 2 + 4, i * 246 + 216); });
-    lib[id] = sample(cv);
+    lib[id] = sample(cv, 0, c0 && Math.min(+c0[1], N));
+  }
+  // "bars:500,450:25": solid blocks of dots, side by side, one dot per unit, each row 25 wide
+  function fromBars(id) {
+    var q = id.split(':'), vals = q[1].split(',').map(Number), wide = +q[2], gap = 6, cols = vals.length * wide + (vals.length - 1) * gap;
+    var tall = Math.ceil(Math.max.apply(0, vals) / wide), m = Math.max(cols, tall), p = [], ink = [[.435, .784, .91], [.847, .925, .42]];
+    vals.forEach(function (v, b) { for (var i = 0; i < v; i++) p.push([(b * (wide + gap) + i % wide + .5 - cols / 2) / m, (Math.floor(i / wide) + .5 - tall / 2) / m, 1].concat(ink[b % 2])); });
+    p.sort(function (a, b) { return a[0] - b[0] || a[1] - b[1]; });
+    lib[id] = { p: p, step: 1 / m, w: cols / m, h: tall / m, plain: 0, tone: 0 };
+  }
+  // "feeds:4": a wall of camera feeds, the third one live
+  function fromFeeds(id) {
+    var cv = document.createElement('canvas'), c = cv.getContext('2d', { willReadFrequently: true }), w = 480, h = 270, g = 44;
+    cv.width = w * 2 + g; cv.height = h * 2 + g; c.font = '900 230px "Barlow Condensed"'; c.textAlign = 'center';
+    for (var i = 0; i < 4; i++) {
+      var x = (i % 2) * (w + g), y = (i >> 1) * (h + g), live = i === 2;
+      c.fillStyle = c.strokeStyle = live ? '#C9A227' : '#F0EDE8'; c.lineWidth = 18;
+      if (live) { c.fillRect(x, y, w, h); c.globalCompositeOperation = 'destination-out'; } else c.strokeRect(x + 9, y + 9, w - 18, h - 18);
+      c.fillText(i + 1, x + w / 2, y + 215); c.globalCompositeOperation = 'source-over';
+    }
+    lib[id] = sample(cv); lib[id].plain = 0;
+  }
+  function make(id) {
+    if (lib[id]) return;
+    var k = id.split(':')[0];
+    if (k === id) return fromImg(id, src4(id));
+    (k === 'bars' ? fromBars : k === 'feeds' ? fromFeeds : fromWord)(id);
   }
   // The hero name, drawn exactly where the real heading sits so dots and letters line up
   function fromName(el, range) {
@@ -167,7 +198,7 @@
   }
   var ids = Array.from(new Set($('[data-sym]').map(function (e) { return e.dataset.sym; })));
   var ready = document.fonts.load('900 100px "Barlow Condensed"', 'WORK').catch(function () {}).then(function () {
-    return Promise.all(ids.map(function (id) { return id.indexOf('word:') ? fromImg(id, src4(id)) : (fromWord(id), 0); }));
+    return Promise.all(ids.map(function (id) { return make(id); }));
   });
 
   /* ---------- two symbol slots, A and B, cross-fading ---------- */
@@ -179,21 +210,28 @@
       var j = Math.floor(i * n / N); if (i && j === Math.floor((i - 1) * n / N)) continue;
       var p = sy.p[j]; t[i * 3] = p[0]; t[i * 3 + 1] = p[1]; t[i * 3 + 2] = p[2]; c[i * 3] = p[3]; c[i * 3 + 1] = p[4]; c[i * 3 + 2] = p[5];
     }
-    at[slot].needsUpdate = ac[slot].needsUpdate = true; S[slot].id = id; S[slot].el = el; S[slot].w = 0; (slot === 'A' ? u.nA : u.nB).value = sy.plain; (slot === 'A' ? u.hA : u.hB).value = sy.tone;
+    at[slot].needsUpdate = ac[slot].needsUpdate = true; S[slot].id = id; S[slot].el = el; S[slot].w = 0; S[slot].from = null; (slot === 'A' ? u.nA : u.nB).value = sy.plain; (slot === 'A' ? u.hA : u.hB).value = sy.tone;
   }
 
   /* ---------- scroll → which symbol, how formed ---------- */
-  var pieces = $('.st-piece,.st-word').map(function (e) { return { el: e, slot: e.querySelector('.st-slot'), id: e.dataset.sym }; });
+  function find(r) { return $('.st-piece,.st-word', r).map(function (e) { return { el: e, slot: e.querySelector('.st-slot'), id: e.dataset.sym, top: e.classList.contains('rp-hero') }; }); }
+  var pieces = find(), mainPieces = pieces, scoped = false, moved = -1e9;
+  // A role page takes the field over while it is open (pages.js), then hands it back with no argument.
+  // The logo is already built from dots, so it glides to its new place instead of being rebuilt.
+  window._dotsScope = function (r) {
+    scoped = !!r; pieces = r ? find(r) : mainPieces; moved = performance.now();
+    if (r) ready.then(function () { var todo = pieces.map(function (p) { return p.id; }); (function next() { var id = todo.shift(); if (!id) return; if (lib[id]) return next(); setTimeout(function () { make(id); next(); }, 260); })(); });
+  };
   var resume = document.getElementById('resume'), rows = $('.st-row'), rSlot = resume && resume.querySelector('.st-slot'), fades = $('.st-rows > *');
   function want() {
     var best = null, vh = innerHeight;
     pieces.forEach(function (p) {
       var r = p.el.getBoundingClientRect(); if (r.bottom < 0 || r.top > vh) return;
-      var inn = clamp((vh * .8 - r.top) / (vh * .95)), out = clamp((r.bottom - vh * .3) / (vh * .62));
+      var inn = p.top ? 1 : clamp((vh * .8 - r.top) / (vh * .95)), out = clamp((r.bottom - vh * .3) / (vh * .62));
       var f = Math.min(inn, out); if (!best || f > best.f) best = { id: p.id, el: p.slot, f: f };
     });
     // the resume side (main page only; other pages that reuse the dots have no resume)
-    if (resume) {
+    if (resume && !scoped) {
       var rr = resume.getBoundingClientRect(), on = null;
       if (rr.top < vh * .7 && rr.bottom > vh * .3) {
         var line = vh * (phone() ? .62 : .5), bd = 1e9;
@@ -215,6 +253,10 @@
     var px = Math.min(r.width / sy.w, r.height / sy.h);
     uc.value.set((r.left + r.width / 2 - W / 2) * K, camera.position.y - (r.top + r.height / 2 - H / 2) * K, camera.position.z - DIST);
     us.value = px * K; ud.value = Math.max(1.5, sy.step * px * .84);
+    if (!o.from) return;
+    var q = clamp((performance.now() - o.from.t) / 850); if (q >= 1) { o.from = null; return; }
+    q = 1 - Math.pow(1 - q, 4);
+    uc.value.lerpVectors(o.from.c, uc.value, q); us.value = o.from.s + (us.value - o.from.s) * q; ud.value = o.from.d + (ud.value - o.from.d) * q;
   }
 
   /* ---------- opening: dots build JACK HICKS, the letters turn solid, the dots pour off into the wave ---------- */
@@ -261,7 +303,6 @@
   function frame(now) {
     raf = requestAnimationFrame(frame);
     var dt = Math.min(50, now - last || 16) / 16.67; last = now;
-    if (document.body.style.overflow === 'hidden') return; // a detail page covers everything
     var ti = u.ink.value, tk = Math.min(1, .08 * dt);
     ti.x += (tone.to[0] - ti.x) * tk; ti.y += (tone.to[1] - ti.y) * tk; ti.z += (tone.to[2] - ti.z) * tk;
     var tb = u.bg.value; tb.x += (tone.bg[0] - tb.x) * tk; tb.y += (tone.bg[1] - tb.y) * tk; tb.z += (tone.bg[2] - tb.z) * tk;
@@ -269,6 +310,11 @@
     u.flip.value += ((lum(tone.to) < lum(tone.bg) ? 1 : 0) - u.flip.value) * tk;
     var b = want(), k = reduced ? 1 : 1 - Math.pow(1 - .085, dt);
     if (b) {
+      if (now - moved < 900 && !reduced) ['A', 'B'].forEach(function (n) { // same logo, new place
+        if (S[n].id !== b.id || S[n].el === b.el || S[n].w < .3) return;
+        S[n].from = n === 'A' ? { t: performance.now(), c: u.ctrA.value.clone(), s: u.sclA.value, d: u.dotA.value } : { t: performance.now(), c: u.ctrB.value.clone(), s: u.sclB.value, d: u.dotB.value };
+        S[n].el = b.el;
+      });
       var s = S.A.id === b.id && S.A.el === b.el ? 'A' : S.B.id === b.id && S.B.el === b.el ? 'B' : null;
       if (!s) { var c = !intro && S.A.w <= S.B.w ? 'A' : 'B'; if (S[c].w < .04 || reduced) { load(c, b.id, b.el); s = c; } }
       ['A', 'B'].forEach(function (n) { var g = n === s ? ease(b.f) : 0; S[n].w += (g - S[n].w) * (n === s ? k : Math.min(1, k * 1.35)); });

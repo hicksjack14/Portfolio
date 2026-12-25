@@ -58,7 +58,7 @@
 
   function piece(p, flip) {
     var a = el('article', 'st-piece' + (p.short ? ' st-piece--short' : '') + (flip ? ' st-flip' : ''));
-    a.dataset.sym = p.sym;
+    a.dataset.sym = p.sym; if (p.page) a.dataset.page = p.page;
     var stick = el('div', 'st-stick'), copy = el('div', 'st-copy' + (p.demo && p.demo.tall ? ' st-copy--tall' : ''));
     stick.appendChild(el('div', 'st-slot'));
     copy.appendChild(el('h3', 'st-title' + (p.keepCase ? ' st-case' : ''), p.title));
@@ -68,10 +68,9 @@
     if (p.chips) { var ul = el('ul', 'st-chips'); p.chips.forEach(function (t) { ul.appendChild(el('li', null, t)); }); copy.appendChild(ul); }
     var act = el('div', 'st-act');
     if (p.demo) act.appendChild(demo(p.demo, p.title));
-    if (p.story) {
-      var b = el('button', 'st-go', p.storyLabel); b.type = 'button';
+    if (p.page) {
+      var b = el('a', 'st-go', p.pageLabel); b.href = '#/' + p.page;
       b.appendChild(el('i', 'st-sr', ', ' + p.title));
-      b.addEventListener('click', function () { if (window.openStory) window.openStory(p.story, b); });
       (p.demo ? act : copy).appendChild(b);
     }
     if (p.photo) {
@@ -130,11 +129,17 @@
   // a pick lasts until you point at another row or scroll on, so you can move across to the badges
   window._resumePick = function () { if (picked && Math.abs(scrollY - pickedAt) > 140) picked = null; return picked; };
   window._resumeShow = showRow;
+  // A row with a page of its own: its name is the way in. The arrow shows on the row you are on.
+  var pageOf = {}; cfg.work.forEach(function (p) { if (p.page) pageOf[p.sym] = p.page; });
   rows.forEach(function (w) {
-    w.tabIndex = 0;
+    var to = pageOf[w.dataset.sym], name = w.querySelector('h3'), hold = w;
+    if (to) {
+      hold = el('a', 'st-in', name.textContent); hold.href = '#/' + to; hold.appendChild(el('i', 'st-sr', ', open the page'));
+      name.textContent = ''; name.appendChild(hold);
+    } else w.tabIndex = 0;
     w.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') pick(w); });
     w.addEventListener('pointermove', function (e) { if (e.pointerType === 'mouse' && picked !== w) pick(w); });
-    w.addEventListener('focus', function () { if (w.matches(':focus-visible')) pick(w); });
+    hold.addEventListener('focus', function () { if (hold.matches(':focus-visible')) pick(w); });
     w.addEventListener('click', function () { pick(w); });
   });
 
@@ -173,6 +178,9 @@
     player.querySelector('.st-close').addEventListener('click', closePlayer);
     player.addEventListener('cancel', function (e) { e.preventDefault(); closePlayer(); });
   }
+
+  // pages.js builds its clips with the same parts
+  window.stageKit = { el: el, demo: demo, watch: seen, reduced: reduced, playerOpen: function () { return !!(player && player.open); } };
 
   /* ---------- nav: current section, and out of the hero's way on phones ---------- */
   var links = [].slice.call(document.querySelectorAll('.site-nav a'));

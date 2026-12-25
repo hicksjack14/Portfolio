@@ -1,0 +1,131 @@
+/* Role pages (pages.js). They sit on the main page's dots and use its type, gold, hairlines and controls (stage.css). */
+html.rp-open{overflow:hidden}
+.rp-open :is(#landing,#stage,.site-nav,.site-footer){opacity:0;visibility:hidden}
+.rp{position:fixed;inset:0;z-index:2;overflow:hidden auto;overscroll-behavior:contain;outline:0;color:var(--text);scrollbar-width:thin;scrollbar-color:var(--st-hair) transparent;container-type:inline-size}
+.rp a{color:inherit}
+.rp i,.rp b{font-style:normal;font-weight:inherit}
+
+.rp-bar{position:sticky;top:0;z-index:5;height:0;display:flex;justify-content:space-between;align-items:flex-start}
+.rp-bar::before{content:"";position:absolute;inset:0 0 auto;height:5.5rem;background:linear-gradient(var(--bg) 45%,transparent);pointer-events:none}
+.rp-bar a{position:relative;margin-top:max(.95rem,env(safe-area-inset-top));font-size:.9rem;text-decoration:none;color:var(--st-soft);padding:.75rem 0;min-height:2.75rem;transition:color .2s}
+.rp-bar a:hover{color:var(--text)}
+.rp-back{margin-left:var(--st-gut);font-weight:600;color:var(--text)!important;display:inline-flex;align-items:center;gap:.9rem;padding-right:1rem!important}
+/* the button arrow from the main page, pointing home */
+.rp-back::before{content:"";flex:none;width:3px;height:3px;margin-left:9px;color:var(--accent);background:currentColor;box-shadow:-3px 0,-6px 0,-9px 0,-6px -3px,-6px 3px,-3px -6px,-3px 6px;transition:transform .2s cubic-bezier(.16,1,.3,1)}
+.rp-back:hover::before{transform:translateX(-4px)}
+.rp-skip{margin-right:var(--st-gut)}
+
+/* first screen */
+.rp .st-piece{height:auto}
+.rp-hero{min-height:100svh;display:grid;grid-template-columns:minmax(0,1.28fr) minmax(0,1fr);gap:clamp(2rem,5vw,6rem);align-items:center;padding:6rem var(--st-gut) 4rem}
+.rp .rp-title{font-family:var(--font-display);font-weight:900;text-transform:uppercase;line-height:.86;letter-spacing:.015em;margin:0;font-size:clamp(3.4rem,min(calc(100vw / var(--len)),24svh),13.5rem)}
+.rp-title>span{display:block;white-space:nowrap}
+.rp .st-case{text-transform:none!important}
+.rp .st-role{margin-top:1.8rem;font-size:1.05rem}
+.rp-when{color:var(--st-soft);font-size:.95rem;margin-top:.35rem}
+.rp-lead{margin-top:1.5rem;font-size:clamp(1.05rem,1.35vw,1.3rem);line-height:1.6;max-width:50ch;text-wrap:pretty}
+.rp .rp-hero .st-slot{height:min(66svh,38vw);order:0}
+
+/* the run of the page */
+.rp-sec{padding:0 var(--st-gut);margin-top:clamp(6rem,20svh,12rem)}
+.rp-h{font-family:var(--font-display);font-weight:900;text-transform:uppercase;font-size:clamp(2.6rem,5vw,5.4rem);line-height:.9;letter-spacing:.015em;text-wrap:balance;margin:0}
+.rp-text{color:var(--st-soft);max-width:54ch;text-wrap:pretty}
+.rp-text p+p{margin-top:1.1em}
+.rp-big{font-size:clamp(1.02rem,1.3vw,1.25rem);line-height:1.65;color:var(--text)}
+.rp-h+.rp-text{margin-top:1.4rem}
+.rp-right .rp-text{margin-left:calc(50% + 1rem)}
+
+.rp-photo{margin:0}
+.rp-photo img{display:block;width:100%;height:auto;outline:1px solid var(--st-hair)}
+.rp-photo figcaption{margin-top:.9rem;font-size:.9rem;line-height:1.5;color:var(--st-soft);max-width:52ch}
+.rp-one .rp-photo{width:min(var(--w,100%),calc(86svh * var(--ar)));margin-inline:auto}
+.rp-strip{display:flex;gap:clamp(1rem,2vw,2rem);align-items:flex-start}
+.rp-strip .rp-photo{flex:1 1 0;min-width:0}
+
+.rp :is(.rp-film,.rp-split) .st-demo{width:100%;margin:0}
+.rp-film .st-demo{max-width:calc(80svh * 16 / 9);margin-inline:auto!important}
+.rp-split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(2rem,6vw,7rem);align-items:center}
+.rp-split--tall{grid-template-columns:minmax(0,1fr) minmax(0,1.25fr)}
+.rp-split--tall.rp-flip{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)}
+.rp-flip>:first-child{order:2}
+.rp-split--tall>:is(.rp-photo,.st-demo--tall){justify-self:center;max-width:calc(82svh * var(--ar,.5625))}
+.rp-split .st-demo--tall video{aspect-ratio:9/16}
+.rp-side .st-demo--link::after{left:auto;right:.75rem} /* clear of the name on the deck cover */
+.rp-side .st-demo{margin-top:2.4rem!important;max-width:30rem}
+
+/* a stop where the dots build something */
+.rp .st-word{height:185svh;margin-top:8svh}
+.rp-dots .st-stick{display:grid;grid-template-rows:minmax(0,1fr) auto;gap:clamp(1.4rem,4svh,3rem);padding:6rem var(--st-gut) clamp(2rem,7svh,5rem);place-items:stretch}
+.rp-fig{min-height:0;display:grid;grid-template-rows:minmax(0,1fr) auto;gap:1rem}
+.rp .rp-dots .st-slot{width:100%;height:100%;min-height:0}
+.rp-cap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:1rem clamp(2rem,5vw,6rem);align-items:end}
+.rp-cap .rp-text{margin:0!important;font-size:1.05rem;color:var(--text)}
+.rp-cap>:only-child{grid-column:1/-1}
+.rp-dots--bars .rp-fig{justify-self:center;width:min(100%,calc(50svh * 2.8));align-content:center;grid-template-rows:auto auto}
+.rp .rp-dots--bars .st-slot{height:auto;aspect-ratio:56/20}
+.rp-units{display:grid;grid-template-columns:25fr 25fr;column-gap:calc(100% * 6 / 56);margin:0}
+.rp-units dt{font-family:var(--font-display);font-weight:900;font-size:clamp(2.4rem,5vw,4.6rem);line-height:.95}
+.rp-units dd{margin:0;color:var(--st-soft);font-size:.95rem}
+.rp-alt{display:none}
+.no-dots .rp-alt{display:grid;place-items:center;height:100%;font:900 clamp(5rem,20vw,16rem)/.86 var(--font-display);text-transform:uppercase}
+
+/* the resume's rows */
+.rp-rows{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(2rem,5vw,6rem);align-items:start}
+.rp-head{position:sticky;top:6.5rem}
+.rp-head .rp-photo{margin-top:2.2rem;max-width:min(24rem,calc(56svh * var(--ar)))}
+.rp-list{list-style:none;margin:0;padding:0}
+.rp-row,.rp-line{padding:1.6rem 0;border-top:1px solid var(--st-hair)}
+.rp-row h3{font-family:var(--font-display);font-weight:700;text-transform:uppercase;font-size:clamp(1.9rem,3vw,3rem);line-height:1;letter-spacing:.015em;margin:0 0 .6rem;text-wrap:balance}
+.rp-row p{color:var(--st-soft);max-width:56ch}
+.rp-line{max-width:none;line-height:1.6}
+
+/* names, as large as they go */
+.rp-names{list-style:none;margin:0;padding:0;font-family:var(--font-display);font-weight:900;text-transform:uppercase;font-size:clamp(2.9rem,10.4vw,10rem);line-height:.9;letter-spacing:.01em}
+.rp-bigs .rp-text{margin:2.4rem 0 0 calc(50% + 1rem)}
+.rp-bigs .rp-first{margin:0 0 2.4rem}
+
+.rp-links{display:flex;flex-wrap:wrap;gap:1rem}
+.rp-links .st-go{margin-top:0!important}
+.rp .st-tools{margin-top:2.5rem;max-width:none}
+
+.rp-covers{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));padding:0;margin-top:0}
+.rp-cover{aspect-ratio:1;background:rgba(var(--text-rgb),.05)}
+.rp-cover img{display:block;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .4s}
+.rp-cover.on img{opacity:1}
+
+/* the way on: the next job, already building */
+.rp-next{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1.28fr);gap:clamp(2rem,5vw,6rem);align-items:center;min-height:100svh;padding:5rem var(--st-gut);margin-top:6svh;text-decoration:none}
+.rp .rp-next .st-slot{height:min(56svh,34vw)}
+.rp-next .rp-copy>*{display:block}
+.rp-next .st-role{margin:0 0 1.2rem}
+.rp-next .rp-title{font-size:clamp(3rem,min(calc(88vw / var(--len)),20svh),11rem)}
+.rp-next .rp-when{margin-top:1.4rem;font-size:1.05rem}
+.rp-next:hover .rp-title{color:var(--accent)}
+.rp-title{transition:color .2s}
+
+@media (max-width:820px){
+  .rp-bar a{margin-top:max(.35rem,env(safe-area-inset-top));font-size:.82rem;padding:.9rem 0}
+  .rp-hero{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(30svh,1fr) auto;gap:1.5rem;padding:4rem var(--st-gut) 2rem}
+  .rp .rp-hero .st-slot{height:100%;grid-row:1}
+  .rp .rp-title,.rp-next .rp-title{font-size:min(calc(166vw / var(--len)),8.4rem,21svh)}
+  .rp .st-role{margin-top:1rem;font-size:.95rem}
+  .rp-when{font-size:.88rem}
+  .rp-lead{margin-top:1rem;font-size:1rem;line-height:1.55}
+  .rp-big{font-size:1rem}
+  .rp-sec{margin-top:6.5rem}
+  .rp-split,.rp-split--tall,.rp-split--tall.rp-flip,.rp-rows{grid-template-columns:minmax(0,1fr);gap:1.8rem}
+  .rp-flip>:first-child{order:0}
+  .rp-right .rp-text,.rp-bigs .rp-text{margin-left:0}
+  .rp-head{position:static}
+  .rp-one .rp-photo{width:100%}
+  .rp-strip{flex-direction:column;gap:2.4rem}
+  .rp-cap{grid-template-columns:minmax(0,1fr)}
+  .rp-cap .rp-text{font-size:1rem}
+  .rp-h{font-size:clamp(2.5rem,11vw,4.4rem)}
+  .rp-names{font-size:min(calc(184vw / var(--len)),6.4rem)}
+  .rp-covers{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .rp-next{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;padding:5rem var(--st-gut) 4rem;gap:1.5rem;margin-top:0}
+  .rp .rp-next .st-slot{height:100%;min-height:34svh}
+  .rp .st-word{height:170svh}
+}
+@media (prefers-reduced-motion:reduce){.rp *{transition:none!important}}
