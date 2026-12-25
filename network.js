@@ -93,18 +93,25 @@
 
     cv.addEventListener('pointermove', function (e) { var r = cv.getBoundingClientRect(); mouse = { x: e.clientX - r.left, y: e.clientY - r.top }; });
     cv.addEventListener('pointerleave', function () { mouse = null; });
-    window.addEventListener('resize', function () { var o = W; resize(); if (o && Math.abs(o - W) > 40) seed(); });
-    if (window.ResizeObserver) new ResizeObserver(function () { var o = W; resize(); if (o && Math.abs(o - W) > 40) seed(); }).observe(host);
-    document.addEventListener('visibilitychange', function () { if (document.hidden) stop(); else if (inView) start(); });
-    resize();
-    if (reduce) {
-      for (var k = 0; k < 4; k++) connect();
+    var ro = null, io = null;
+    function still() { // reduced motion: one drawn frame
+      links = []; connected = 0; for (var k = 0; k < 4; k++) connect();
       links.forEach(function (l) { l.t = 1; l.done = true; l.b.glow = .8; connected++; l.born = performance.now(); });
-      draw(); return;
+      draw();
     }
+    function fit() { var o = W; resize(); if (o && Math.abs(o - W) > 40) { links = []; seed(); } if (reduce) still(); }
+    function vis() { if (document.hidden) stop(); else if (inView) start(); }
+    window.addEventListener('resize', fit);
+    if (window.ResizeObserver) { ro = new ResizeObserver(fit); ro.observe(host); }
+    document.addEventListener('visibilitychange', vis);
+    fit();
+    function end() { stop(); inView = false; window.removeEventListener('resize', fit); document.removeEventListener('visibilitychange', vis); if (ro) ro.disconnect(); if (io) io.disconnect(); }
+    if (reduce) return end;
     if ('IntersectionObserver' in window) {
-      new IntersectionObserver(function (es) { inView = es[0].isIntersecting; if (inView) start(); else stop(); }, { root: opts.root || null, threshold: 0.1 }).observe(host);
+      io = new IntersectionObserver(function (es) { inView = es[0].isIntersecting; if (inView) start(); else stop(); }, { root: opts.root || null, threshold: 0.1 });
+      io.observe(host);
     } else { inView = true; start(); }
+    return end;
   }
   window.NetViz = { mount: mount };
 })();

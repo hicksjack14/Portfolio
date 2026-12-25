@@ -89,7 +89,7 @@
     var sentence = h('p', 'sc-statement', d.watching);
     add(watch, reveal(net, 0), reveal(sentence, 1));
     ch.appendChild(watch);
-    if (window.NetViz) window.NetViz.mount(net, { root: scrollRoot });
+    if (window.NetViz) ch._stop = window.NetViz.mount(net, { root: scrollRoot });
 
     ch.appendChild(add(h('div', 'sc-meta'), h('p', 'sc-lead', d.scope), h('p', 'sc-body', d.phase2)));
     return ch;
@@ -348,7 +348,7 @@
     host.appendChild(root);
     return function () {
       c2._vids.concat(c1._vids || [], c3 ? c3._vids : []).forEach(function (v) { v.pause(); v.removeAttribute('src'); v.load(); });
-      c2._stops.forEach(function (f) { f(); });
+      c2._stops.forEach(function (f) { f(); }); if (c1._stop) c1._stop();
       observers.forEach(function (o) { o.disconnect(); });
     };
   };

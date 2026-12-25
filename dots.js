@@ -215,7 +215,7 @@
 
   /* ---------- scroll → which symbol, how formed ---------- */
   function find(r) { return $('.st-piece,.st-word', r).map(function (e) { return { el: e, slot: e.querySelector('.st-slot'), id: e.dataset.sym, top: e.classList.contains('rp-hero') }; }); }
-  var pieces = find(), mainPieces = pieces, scoped = false, moved = -1e9;
+  var pieces = find(), mainPieces = pieces, scoped = false, moved = -1e9, quiet = 1; // quiet: the wave sits back on role pages, where there is more to read
   // A role page takes the field over while it is open (pages.js), then hands it back with no argument.
   // The logo is already built from dots, so it glides to its new place instead of being rebuilt.
   window._dotsScope = function (r) {
@@ -249,7 +249,7 @@
     return best && lib[best.id] ? best : null;
   }
   function place(slot, uc, us, ud) {
-    var o = S[slot]; if (!o.el) return; var r = o.el.getBoundingClientRect(), sy = lib[o.id];
+    var o = S[slot]; if (!o.el || !o.el.isConnected) return; /* its page just closed: hold still while it fades */ var r = o.el.getBoundingClientRect(), sy = lib[o.id];
     var px = Math.min(r.width / sy.w, r.height / sy.h);
     uc.value.set((r.left + r.width / 2 - W / 2) * K, camera.position.y - (r.top + r.height / 2 - H / 2) * K, camera.position.z - DIST);
     us.value = px * K; ud.value = Math.max(1.5, sy.step * px * .84);
@@ -322,7 +322,7 @@
     place('A', u.ctrA, u.sclA, u.dotA); place('B', u.ctrB, u.sclB, u.dotB);
     u.wA.value = S.A.w; u.wB.value = S.B.w;
     if (intro) stepIntro(dt * 16.67);
-    var m = intro ? S.B.w : Math.max(S.A.w, S.B.w); u.dim.value = 1 - .3 * m;
+    var m = intro ? S.B.w : Math.max(S.A.w, S.B.w); quiet += ((scoped ? .5 : 1) - quiet) * .08; u.dim.value = (1 - .3 * m) * quiet;
     var bt = window._beat; u.beat.value = bt && !reduced ? bt.swell * (.55 + .6 * bt.level) : 0; u.amp.value = 1 + (bt && !reduced ? .55 * bt.swell + .25 * bt.level : 0); // the wave swells with the song
     u.dpr.value = renderer.getPixelRatio(); u.hh.value = H / 2;
     if (!reduced) u.time.value += .1 * dt;

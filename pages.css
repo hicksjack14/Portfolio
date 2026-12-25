@@ -15,6 +15,8 @@ html.rp-open{overflow:hidden}
 .rp-back:hover::before{transform:translateX(-4px)}
 .rp-skip{margin-right:var(--st-gut)}
 
+.rp-open .rights-note{z-index:1} /* pictures pass over it */
+
 /* first screen */
 .rp .st-piece{height:auto}
 .rp-hero{min-height:100svh;display:grid;grid-template-columns:minmax(0,1.28fr) minmax(0,1fr);gap:clamp(2rem,5vw,6rem);align-items:center;padding:6rem var(--st-gut) 4rem}
@@ -48,6 +50,7 @@ html.rp-open{overflow:hidden}
 .rp-split--tall{grid-template-columns:minmax(0,1fr) minmax(0,1.25fr)}
 .rp-split--tall.rp-flip{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)}
 .rp-flip>:first-child{order:2}
+.rp-split:has(.rp-side .st-demo){align-items:start}
 .rp-split--tall>:is(.rp-photo,.st-demo--tall){justify-self:center;max-width:calc(82svh * var(--ar,.5625))}
 .rp-split .st-demo--tall video{aspect-ratio:9/16}
 .rp-side .st-demo--link::after{left:auto;right:.75rem} /* clear of the name on the deck cover */

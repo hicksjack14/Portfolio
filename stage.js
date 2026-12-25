@@ -160,9 +160,9 @@
     });
     var p = pv.play(); if (p) p.catch(function () {});
   }
-  function closePlayer() {
+  function closePlayer(at) {
     pv.pause();
-    swap(function () {
+    (at === true ? function (f) { f(); } : swap)(function () { // at once when its page is going away
       pv.style.viewTransitionName = 'none';
       player.close();
       document.documentElement.classList.remove('st-lock');
@@ -180,7 +180,7 @@
   }
 
   // pages.js builds its clips with the same parts
-  window.stageKit = { el: el, demo: demo, watch: seen, reduced: reduced, playerOpen: function () { return !!(player && player.open); } };
+  window.stageKit = { el: el, demo: demo, watch: seen, reduced: reduced, playerOpen: function () { return !!(player && player.open); }, closePlayer: closePlayer };
 
   /* ---------- nav: current section, and out of the hero's way on phones ---------- */
   var links = [].slice.call(document.querySelectorAll('.site-nav a'));

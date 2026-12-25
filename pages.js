@@ -113,7 +113,7 @@
 
   /* ---------- open and close ---------- */
   var behind = ['.skip-link', '.site-nav', '#landing', '#stage', '.site-footer'].map(function (s) { return document.querySelector(s); }).filter(Boolean);
-  var now = null, page = null, opener = null, clean = [], tops = {}; // tops: how far down each page was left
+  var now = null, page = null, opener = null, clean = [], playing = [], leaving = 0, tops = {}; // tops: how far down each page was left
   var homeOf = function (slug) { return document.querySelector('[data-page="' + slug + '"]'); };
   function fade(n, from, to, ms, delay) { return n.animate([{ opacity: from }, { opacity: to }], { duration: ms, delay: delay || 0, easing: 'ease-out', fill: 'backwards' }); }
   // The same words in two places: move the new one from where the old one was.
@@ -125,7 +125,7 @@
   }
   function spot(n) { return n ? { box: n.getBoundingClientRect(), size: parseFloat(getComputedStyle(n).fontSize) } : null; }
 
-  function drop() { if (page) tops[now] = page.scrollTop; clean.forEach(function (f) { if (f) f(); }); clean = []; if (page) page.remove(); page = null; }
+  function drop() { if (page) tops[now] = page.scrollTop; clean.forEach(function (f) { if (f) f(); }); clean = []; if (page) { if (kit.watch) page.querySelectorAll('.st-demo video').forEach(function (v) { kit.watch.unobserve(v); v.pause(); }); page.remove(); } page = null; }
 
   function open(slug, by, still) {
     var p = pages[slug], from = null, was = now;
@@ -136,6 +136,7 @@
     document.body.insertBefore(page, document.getElementById('demoPlayer'));
     root.classList.add('rp-open');
     behind.forEach(function (n) { n.inert = true; });
+    if (!was) playing = [].filter.call(document.querySelectorAll('.st-peek video'), function (v) { return !v.paused; });
     document.querySelectorAll('#stage video').forEach(function (v) { v.pause(); });
     document.title = name(p) + ', Jack Hicks';
     clean = page._after.map(function (f) { return f(); });
@@ -162,15 +163,16 @@
     opener = null;
     setTimeout(function () { if (!now) history.scrollRestoration = 'auto'; }, 400);
     if (!reduced) { ['#stage', '.site-nav', '#landing'].forEach(function (s) { var n = document.querySelector(s); if (n) fade(n, 0, 1, 320); }); if (at) carry(at.querySelector('.st-title,h3'), from); }
+    playing.forEach(function (v) { var r = v.play(); if (r) r.catch(function () {}); }); playing = [];
     if (kit.watch) document.querySelectorAll('#stage video').forEach(function (v) { if (!v.dataset.src || v.closest('.st-peek')) return; kit.watch.unobserve(v); kit.watch.observe(v); });
   }
 
   /* ---------- addresses ---------- */
   function here() { var m = location.hash.match(/^#\/([\w-]+)$/); return m && pages[m[1]] ? m[1] : null; }
   function depth() { return (history.state && history.state.rp) || 0; }
-  function show(by, still) { var s = here(); if (s === now) return; if (s) open(s, by, still); else if (now) close(); }
+  function show(by, still) { var s = here(); leaving = 0; if (s === now) return; if (kit.playerOpen()) kit.closePlayer(true); if (s) open(s, by, still); else if (now) close(); }
   function goBack() {
-    var d = depth();
+    var d = depth(); if (Date.now() - leaving < 800) return; leaving = Date.now(); // a second press must not go back twice
     if (d) history.go(-d); else { history.replaceState(null, '', location.pathname + location.search); show(); }
   }
   document.addEventListener('click', function (e) {
