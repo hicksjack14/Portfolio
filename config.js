@@ -310,7 +310,7 @@ SITE_CONFIG.showcases = {
         label: "Inside the film room",
         items: [
           { src: "assets/work/lineup/media/still-1-match-room.jpg", alt: "The coach's match room: match film with drawn lines on the left, the list of marked moments on the right", cap: "The coach's match room. Every moment marked on the film, with the lines drawn on." },
-          { src: "assets/work/lineup/media/still-2-breakdown.jpg", alt: "A paused frame of match film with defensive lines drawn on and a teaching-moment caption", cap: "The breakdown Lineup writes for each moment, drawn from tracking every player." },
+          { src: "assets/work/lineup/media/still-2-breakdown.jpg", alt: "A paused frame of match film with Brown's defensive line drawn on and a teaching-moment caption", cap: "The breakdown Lineup writes for each moment, drawn from tracking the players." },
           { src: "assets/work/lineup/media/still-3-share.jpg", alt: "The Share panel: pick players, add a line, send", cap: "The coach shares a teaching moment with the players in it, plus a line." },
           { src: "assets/work/lineup/media/still-4-player-reel.jpg", alt: "A player's moments next to their highlight reel and a Publish button", cap: "Players see every moment they're in, then build their own reel from any play." },
           { src: "assets/work/lineup/media/still-5-recruiter.jpg", alt: "A player's public profile with a highlight clip playing, lines drawn on", cap: "Recruiters watch the reel on the player's profile. Never the coach's note." },
