@@ -113,6 +113,10 @@ SITE_CONFIG.stage = {
       text: "A recruiting network for rugby. Players build a real profile, and coaches actually find them.",
       demo: { img: "lineup-breakdown.jpg", mini: "lineup-breakdown-mini.mp4", full: "../work/lineup/media/lineup-breakdown.mp4", label: "Watch it break down a match" },
       page: "lineup", pageLabel: "The case study" },
+    { sym: "song-universe", title: "Song Universe", role: "My music library, in 3D",
+      text: "Every genre is a galaxy, every artist is a star, every album is a planet. 4,272 songs, and I can fly to any of them.",
+      demo: { img: "universe.jpg", mini: "universe-mini.mp4", full: "universe-full.mp4", label: "Watch the trailer" },
+      page: "song-universe", pageLabel: "Visit the worlds" },
     { sym: "crates", title: "Crates", role: "Letterboxd for music",
       text: "Rate albums, build crates, and see what your friends are spinning. Live, with real users.",
       demo: { img: "crates.jpg", mini: "crates-mini.mp4", href: "https://crates-chi.vercel.app", label: "Open the app" },
@@ -158,6 +162,10 @@ SITE_CONFIG.stage = {
 //   shots  clips with a heading and a line each, the first one full width
 //   bill   an artist: her record (cover from Apple's public search), then what happened
 //   list   plain lines
+//   through a number you see footage through
+//   record a song that plays
+//   people photos of people, loaded from where they were published, with credit
+//   clips  clips that open with sound. worlds: planets. does: Crates' features, acted out
 //   links  buttons out
 SITE_CONFIG.pages = {
   work: [
@@ -167,11 +175,10 @@ SITE_CONFIG.pages = {
         { split: { demo: { img: "uu-ask.jpg", mini: "uu-ask-mini.mp4", full: "uu-ask-full.mp4", label: "Watch the reel", tall: true } },
           text: ["I started on the board as Communications Coordinator and content creator, spending most of my time making content for our events. That meant going out on campus, getting students on camera, and building videos for events like Block Party.",
                  "In May 2026 I stepped into the role of Director of Social Media for the 2026-27 board, alongside Elenore Fresnel. Our goal is to bring something new to the board: creative content strategies that actually grow a following, and a data-driven approach to posting so that everything we put out is backed by what we know works."] },
-        { dots: "count:700:+700", alt: "+700", title: "One dot for every new follower",
+        { through: { n: "+700", what: "new followers", clip: "uu-wall", alt: "Three reels side by side: students on campus answering questions on camera" },
           text: "12.6K in late August, 13.1K by September 25, 13.3K in late October, all while I was Director of Social Media." },
-        { dots: "bars:500,450:25", title: "One dot for every 1,000 engagements",
-          labels: [["500K", "Aug 25 to Sep 25"], ["450K", "Sep 25 to Oct 25"]] },
-        { photo: { src: "assets/work/university-union/block-party.webp", w: 1800, h: 1350, cap: "Myself with the socials board after a successful night at Block Party" } },
+        { through: { n: "950K", what: "engagements in two months", img: "assets/work/university-union/block-party.webp", alt: "The University Union socials board at Block Party" },
+          text: "500K from August 25 to September 25, then 450K from September 25 to October 25." },
         { list: ["Co-lead content strategy across every platform with Elenore",
                  "Plan the weekly content schedule",
                  "Serve as primary liaison between the social media board and all other UU boards",
@@ -206,7 +213,11 @@ SITE_CONFIG.pages = {
         { strip: [{ src: "assets/work/uncrowned/boys-in-the-back-crew.webp", w: 1086, h: 1448, cap: "With the crew of the Ariel Helwani Show" },
                   { src: "assets/work/uncrowned/first-interns.webp", w: 1121, h: 2000, cap: "Ariel's shoutout to the first-ever Uncrowned interns" },
                   { src: "assets/work/uncrowned/gc-and-ric.webp", w: 1300, h: 1734, cap: "With GC and Ric from Boys in the Back" }] },
-        { dots: "word:ON|AIR", alt: "On air", title: "Boys in the Back, every Thursday", text: "On Thursdays I got handed a mic for Boys in the Back and went on air anywhere from a few minutes to a full hour." },
+        { clips: [
+            { clip: "air-signoff", name: "Last day", text: "July 30. They called the interns into the studio and let us close out the show." },
+            { clip: "air-peaks", name: "The Twin Peaks debate", text: "July 2. I put the first airing of Twin Peaks on my list, and New York Rick wasn't buying that I'd seen it." },
+            { clip: "air-moscow", name: "Metallica in Moscow", text: "July 2. Why one 1991 show in Russia made my top five moments in American pop culture." }
+          ], title: "Boys in the Back, every Thursday", text: "On Thursdays I got handed a mic for Boys in the Back and went on air anywhere from a few minutes to a full hour." },
         { split: { demo: { img: "unc.jpg", mini: "unc-mini.mp4", full: "unc-full.mp4", label: "Watch the clip" } }, flip: true,
           text: ["Day to day I helped the show with developing assets, handling courtesies, and small production stuff like camera work and whatever else came up."] },
         { big: ["Exec Producer", "Graphics Producer", "Technical Director", "Audio Engineer"], first: "I shadowed these four, and picked up something from every department." },
@@ -218,12 +229,15 @@ SITE_CONFIG.pages = {
     { slug: "the-espys", sym: "espys", title: ["The", "ESPYs"], keepCase: true, role: "Talent escort", when: "July 15, 2026, New York",
       lead: "I worked as a Talent Escort at The ESPYs, ESPN's annual awards show honoring the best in sports.",
       blocks: [
-        { dots: "espys-three", look: "trio", title: "The three I looked after",
-          labels: [["Kelis Armstrong", "Triple jumper at Howard. Uses track to teach health in Washington, D.C."],
-                   ["Julia Howe", "Team USA triathlete. Founded Hitting The Wall, health education for girls in sport."],
-                   ["Samuel Phillips", "Gymnast at Nebraska and Illinois. Works on inclusion in college sports."]],
-          text: "All three were there as honorees of the 2026 Billie Jean King Youth Leadership Award. I was assigned to escort them throughout the night, and spent the rest of the show moving around other talent as needed." },
-        { dots: "word:ONE LIVE|NIGHT", alt: "One live night", text: "Getting to work the full event and see a live production at that scale up close was one of the most exciting things I've done." },
+        { people: [
+            { name: "Kelis Armstrong", text: "Triple jumper at Howard. Uses track to teach health in Washington, D.C.", at: "42% 50%", src: "https://hubison.com/images/2026/5/3/Aggie_Classic_Day_2-18_rnNou.jpg", alt: "Kelis Armstrong mid-jump for Howard at the Aggie Classic", credit: "Jasmine Jackson, Howard Athletics", from: "https://hubison.com/news/2026/7/15/womens-track-and-field-armstrong-honored-with-2026-billie-jean-king-youth-leadership-award.aspx" },
+            { name: "Julia Howe", text: "Team USA triathlete. Founded Hitting The Wall, health education for girls in sport.", at: "52% 50%", src: "https://girlslife.com/wp-content/uploads/2026/08/julia-howe-main.jpg.webp", alt: "Julia Howe on the big screen above the stage as the award is presented", credit: "courtesy of Julia Howe, Girls' Life", from: "https://girlslife.com/trending/327482/exclusive-julia-howe-proves-her-biggest-win-isnt-just-her-espy-award/" },
+            { name: "Samuel Phillips", text: "Gymnast at Nebraska and Illinois. Works on inclusion in college sports.", at: "50% 50%", src: "https://images.sidearmdev.com/resize?url=https%3A%2F%2Fdxbhsrqyrr690.cloudfront.net%2Fsidearm.nextgen.sites%2Ffightingillini.com%2Fimages%2F2026%2F7%2F16%2F20260418_MGYM_NCAA_Championship_EZ_0450_0mexL.jpg&width=1600&type=jpeg", alt: "Samuel Phillips with his arms raised after a routine for Illinois", credit: "Eason Zhou, Fighting Illini", from: "https://fightingillini.com/news/2026/7/16/mens-gymnastics-phillips-wins-billie-jean-king-youth-leadership-award-at-2026-espy-awards" }
+          ],
+          lead: { src: "https://a.espncdn.com/combiner/i?img=%2Fphoto%2F2026%2F0805%2Fr1698044_1296x729_16%2D9.jpg&w=1296", w: 1296, h: 729, alt: "The three 2026 Billie Jean King Youth Leadership Award honorees on stage", cap: "The three honorees on stage. Photo: ESPN Images" },
+          title: "The three I looked after",
+          text: ["All three were there as honorees of the 2026 Billie Jean King Youth Leadership Award. I was assigned to escort them throughout the night, and spent the rest of the show moving around other talent as needed.",
+                 "Getting to work the full event and see a live production at that scale up close was one of the most exciting things I've done."] },
         { links: [["Meet the honorees", "https://www.espn.com/espn/citizenship/story/_/page/Billie-Jean-King-Youth-Leadership-Award/billie-jean-king-youth-leadership-award"], ["Visit The ESPYs", "https://www.espn.com/espys/"]], skills: "Live events, talent handling, broadcast." }
       ] },
 
@@ -237,12 +251,11 @@ SITE_CONFIG.pages = {
           sleeve: { find: "Isabella Allon", artist: "Isabella Allon", track: "Lover", alt: "Cover of Lover by Isabella Allon", cap: "Lover, released April 3, 2026", href: "https://open.spotify.com/artist/2iERIi50FwSNzNeT6j20K8" },
           text: ["We signed and managed her, helped develop her creative vision, connected her to real opportunities, and made sure she stayed in full control of who she is.",
                  "I reached out to bookers and other artists for live dates, built her content calendar, and worked with her on getting more out of every post."] },
-        { dots: "count:1500:+1,500", alt: "+1,500", title: "One dot for every monthly listener", text: "While we worked with her, Isabella grew by over 1,500 monthly listeners." },
+        { record: { n: "+1,500", artist: "Isabella Allon", track: "Took the Lead" }, text: "monthly listeners, gained while we worked with her." },
         { split: { src: "assets/work/mh-inc/uta.webp", w: 1400, h: 1866, cap: "Myself with Nehru Madan at the UTA NYC offices pitching honestav" }, flip: true,
           text: ["We also completed a full A&R pitch for potential client honestav to UTA representatives. The pitch was named the top in the class."],
           demo: { img: "mh-deck.jpg", mini: "mh-deck.mp4", href: "assets/work/mh-inc/uta-pitch-deck.pdf", label: "See the pitch deck" } },
-        { links: [["Isabella Allon on Spotify", "https://open.spotify.com/artist/2iERIi50FwSNzNeT6j20K8?si=1Jc4MeznQ8CFODRMxWec4A"]],
-          skills: "Talent management, A&R research, artist development, live booking, client pitching." }
+        { skills: "Talent management, A&R research, artist development, live booking, client pitching." }
       ] },
 
     { slug: "dormtalk", sym: "dorm", title: ["dormTALK"], keepCase: true, role: "Co-producer", when: "Sep 2023 to May 2024, Syracuse",
@@ -250,9 +263,8 @@ SITE_CONFIG.pages = {
       blocks: [
         { split: { src: "assets/work/dormtalk-podcast/set.webp", w: 1300, h: 1734, alt: "The dormTALK set in a south campus apartment, from the show's poster" },
           text: ["I handled the creative side: visuals for Instagram and TikTok, captions that actually got people to stop scrolling, and filming and producing the episodes themselves."] },
-        { dots: "word:tiny|DORM", alt: "tinyDORM", keepCase: true, text: "We also put out tinyDORM, our take on NPR's Tiny Desk, giving a stage to Syracuse student musicians." },
         { film: { img: "dorm-set.jpg", mini: "dorm-mini.mp4", full: "dorm-full.mp4", label: "Watch tinyDORM" } },
-        { say: ["It was the first time I got to see what it looks like when good content connects with a real audience."] },
+        { say: ["That's tinyDORM, our take on NPR's Tiny Desk, giving a stage to Syracuse student musicians.", "It was the first time I got to see what it looks like when good content connects with a real audience."] },
         { links: [["Watch on YouTube", "https://www.youtube.com/@dormtalk5755"]],
           skills: "Podcast production, video editing, social media, content strategy, visual design." }
       ] }
@@ -276,13 +288,42 @@ SITE_CONFIG.pages = {
         { skills: "Product strategy, network design, computer vision, AI agents, brand design, sports tech, video production. Built on Next.js, Supabase and Vercel." }
       ] },
 
+    { slug: "song-universe", sym: "song-universe", title: ["Song", "Universe"], role: "My music library, in 3D", when: "Dec 2026 to now",
+      lead: "I turned the playlist I put everything in, 4,272 songs, into a universe I can fly through. Genres are galaxies, artists are stars, albums are planets, and songs are moons or places you can land.",
+      blocks: [
+        { film: { img: "universe.jpg", mini: "universe-mini.mp4", full: "universe-full.mp4", label: "Watch the trailer" } },
+        { say: ["I listen to everything, and a list of songs never showed me that. I wanted to see it all at once, and see what sits next to what.",
+                "I planned it, art directed it and built it with Claude Code. The galaxies are real Hubble and NASA photos, with my artists sitting on their arms. The biggest artist in each one is the black hole in the middle."], side: "right" },
+        { worlds: [
+            { src: "galaxy", wide: true, name: "Hip-hop", text: "The biggest galaxy I have. It's NGC 1566, photographed by Hubble.", alt: "A gold and violet spiral galaxy" },
+            { src: "damn", name: "DAMN.", text: "Kendrick Lamar. It shatters, then takes it back. The album plays in reverse too.", alt: "A red planet breaking into pieces" },
+            { src: "eq", name: "808s & Heartbreak", text: "Kanye West. A city of equalizer bars.", alt: "A planet covered in pink and blue equalizer bars" },
+            { src: "okcomputer", name: "OK Computer", text: "Radiohead. Move around, and it follows you.", alt: "A planet that is one giant blue eye" },
+            { src: "donut", name: "MM..FOOD", text: "MF DOOM. It had to be a donut.", alt: "A pink donut-shaped planet" },
+            { src: "purplerain", name: "Purple Rain", text: "Prince. Purple crystal, still growing.", alt: "A purple crystal planet with spikes" },
+            { src: "wall", name: "The Wall", text: "Pink Floyd. One wall, bent all the way around.", alt: "A planet built from white bricks" },
+            { src: "drake", wide: true, name: "Drake", text: "The black hole at the center of hip-hop.", alt: "A black hole bending the light around it" },
+            { src: "astroworld", name: "Astroworld", text: "Travis Scott. A star with a theme park on it and a gold head on top.", alt: "A gold star covered in rides, topped by a gold head" },
+            { src: "vinyl", name: "Doggystyle", text: "Snoop Dogg. A record the size of a planet, still spinning.", alt: "A planet shaped like a blue vinyl record" },
+            { src: "mushrooms", name: "Greatest Hits", text: "Fleetwood Mac. Mushrooms taller than mountains.", alt: "A planet covered in giant glowing mushrooms" },
+            { src: "puppets", name: "Master of Puppets", text: "Metallica. A moon, because it's a favorite.", alt: "A moon of black rock and lava, erupting" },
+            { src: "blood", name: "BLOOD.", text: "Kendrick Lamar. A moon under a wet red mist.", alt: "A dark red moon" },
+            { src: "lethrax", name: "Lethrax", text: "The junk world. Songs I used to play and stopped wash up here.", alt: "A rusted junk planet with an orange glow" }
+          ], title: "Some of my favorite worlds" },
+        { rows: [["It knows what I play", "It reads my play log, which updates from Spotify. Favorites become moons. Songs I stop playing drift off to the junk world."],
+                 ["It finds what goes together", "Pick a song and lines light up to the ones like it. It learned that from how I build my 49 playlists."],
+                 ["It finds what I haven't heard", "The dark parts are music I haven't saved. Search near a world I love and it lights up a few songs, each with a reason."],
+                 ["It can blend", "Pick up to six songs and it finds what sits between them."]], title: "How it finds music" },
+        { skills: "Three.js, JavaScript, Python, Claude Code. Space photos and maps: NASA, ESA, STScI and USGS. It stays private because it holds everything I listen to.", skillsLabel: "Under the hood" }
+      ] },
+
     { slug: "crates", sym: "crates", title: ["Crates"], role: "Letterboxd for albums", when: "Live, with real users",
       lead: "Crates is a diary for the music you listen to. Log an album, rate it, write yourself a private note, drop it in a list. Then see what your friends are spinning.",
       go: ["Open Crates", SITE_CONFIG.crates.url],
       blocks: [
         { covers: SITE_CONFIG.crates.covers },
         { split: { src: SITE_CONFIG.crates.photoWhy, w: 1500, h: 2000, cap: SITE_CONFIG.crates.photoWhyCaption }, flip: true, title: "Why I made it", text: SITE_CONFIG.crates.why },
-        { rows: SITE_CONFIG.crates.features.map(function (f) { return [f.name, f.text]; }), title: "What it does" },
+        { does: SITE_CONFIG.crates.features, covers: SITE_CONFIG.crates.covers, title: "What it does" },
         { photo: { src: SITE_CONFIG.crates.photosBuild[0].src, w: 1485, h: 812, cap: SITE_CONFIG.crates.photosBuild[0].caption } },
         { rows: SITE_CONFIG.crates.build.map(function (s) { return [s.title, s.text]; }), title: "How I built it" },
         { strip: SITE_CONFIG.crates.photosBuild.slice(1).map(function (p) { return { src: p.src, w: 1485, h: 812, cap: p.caption }; }) },

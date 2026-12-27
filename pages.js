@@ -25,6 +25,15 @@
   function sec(cls) { return el('section', 'rp-sec ' + cls); }
   function out(t, href) { var a = el('a', 'st-go', t); a.href = href; a.target = '_blank'; a.rel = 'noopener'; return a; }
 
+  // album covers and songs come live from Apple's public search; nothing is stored here
+  function apple(q, kind, n) { return fetch('https://itunes.apple.com/search?term=' + encodeURIComponent(q) + '&entity=' + kind + '&limit=' + n).then(function (r) { return r.json(); }).then(function (d) { return d.results || []; }); }
+  function song(artist, track, f) { apple(artist, 'song', 10).then(function (l) { var hit = l.filter(function (r) { return r.artistName === artist && r.trackName === track; })[0]; if (hit) f(hit); }).catch(function () {}); }
+  var found = {};
+  function cover(q) {
+    var c = el('span', 'cr-cover'); (found[q] = found[q] || apple(q, 'album', 1)).then(function (l) { if (!l[0]) return; var m = el('img'); m.alt = ''; m.onload = function () { c.classList.add('on'); }; m.src = l[0].artworkUrl100.replace('100x100', '400x400'); c.appendChild(m); }).catch(function () {});
+    return c;
+  }
+
   var draw = {
     say: function (b) { return add(sec('rp-say' + (b.side === 'right' ? ' rp-right' : '')), paras(b.say, 'rp-text rp-big')); },
     film: function (b, p) { return add(sec('rp-film'), kit.demo(b.film, name(p))); },
@@ -82,7 +91,81 @@
         if (hit) m.src = hit.artworkUrl100.replace('100x100', '1000x1000'); else a.remove();
       }).catch(function () { a.remove(); });
       b.bill.forEach(function (r) { ol.appendChild(add(el('li'), el('span', 'rp-billsmall', r[0]), el('b', null, r[1]), el('span', 'rp-billsmall', r[2]))); });
-      return add(s, add(el('div', 'rp-billtop'), add(a, m, el('span', null, b.sleeve.cap)), add(el('div'), h2(b), paras(b.text, 'rp-text rp-big'))), ol);
+      return add(s, add(el('div', 'rp-billtop'), add(el('div', 'rp-sleevebox'), add(a, m, el('span', null, b.sleeve.cap)), out('Listen on Spotify', b.sleeve.href)), add(el('div'), h2(b), paras(b.text, 'rp-text rp-big'))), ol);
+    },
+    // a number you look through: real footage fills the screen, then the camera pulls back and it's inside the number
+    through: function (b, p, page) {
+      var t = b.through, s = el('section', 'rp-thru'), k = el('div', 'rp-thrustick'), m = el(t.clip ? 'video' : 'img', 'rp-thrumedia'), mask = el('div', 'rp-thrumask'), cap = el('div', 'rp-thrucap');
+      if (t.clip) { m.muted = m.loop = m.playsInline = true; m.setAttribute('muted', ''); m.setAttribute('playsinline', ''); m.preload = 'none'; m.dataset.src = 'assets/demos/' + t.clip + '.mp4'; m.poster = 'assets/demos/' + t.clip + '.jpg'; m.setAttribute('aria-label', t.alt); }
+      else { m.src = t.img; m.alt = t.alt; }
+      mask.setAttribute('aria-hidden', 'true'); mask.appendChild(el('span', null, t.n)); mask.style.setProperty('--n', t.n.length);
+      add(cap, el('h2', 'rp-h', t.n + ' ' + t.what), el('p', 'rp-text rp-big', b.text));
+      add(s, add(k, m, mask, cap));
+      page._after.push(function () {
+        if (t.clip && kit.watch) kit.watch.observe(m);
+        var raf = 0, ease = function (a, z, x) { x = Math.max(0, Math.min(1, (x - a) / (z - a))); return x * x * (3 - 2 * x); };
+        function draw_() { raf = 0; var r = s.getBoundingClientRect(), x = kit.reduced ? 1 : Math.max(0, Math.min(1, -r.top / Math.max(1, r.height - k.offsetHeight))); mask.style.opacity = ease(.02, .3, x); mask.style.setProperty('--z', (1 + (1 - ease(0, .62, x)) * 2.4).toFixed(3)); cap.style.opacity = ease(.55, .75, x); }
+        function on() { if (!raf) raf = requestAnimationFrame(draw_); }
+        page.addEventListener('scroll', on, { passive: true }); window.addEventListener('resize', on); draw_();
+        return function () { page.removeEventListener('scroll', on); window.removeEventListener('resize', on); cancelAnimationFrame(raf); if (t.clip) { if (kit.watch) kit.watch.unobserve(m); m.pause(); } };
+      });
+      return s;
+    },
+    // her record, out of the sleeve. Press it and it spins and plays the 30 seconds Apple shares.
+    record: function (b, p, page) {
+      var r = b.record, s = sec('rp-record'), disc = el('button', 'rp-disc'), lab = el('img'), au = new Audio(), hint = el('span', 'rp-dischint', 'Play ' + r.track); au.preload = 'none';
+      disc.type = 'button'; disc.setAttribute('aria-label', 'Play ' + r.track + ' by ' + r.artist); disc.setAttribute('aria-pressed', 'false'); disc.disabled = true; lab.alt = '';
+      add(disc, el('span', 'rp-vinyl'), lab);
+      song(r.artist, r.track, function (hit) { lab.src = hit.artworkUrl100.replace('100x100', '600x600'); if (hit.previewUrl) { au.src = hit.previewUrl; disc.disabled = false; disc.classList.add('ready'); } });
+      function off() { disc.classList.remove('on'); disc.setAttribute('aria-pressed', 'false'); hint.textContent = 'Play ' + r.track; }
+      disc.addEventListener('click', function () { if (au.paused) { au.play().then(function () { disc.classList.add('on'); disc.setAttribute('aria-pressed', 'true'); hint.textContent = 'Pause'; }).catch(off); } else au.pause(); });
+      au.addEventListener('pause', off); au.addEventListener('ended', off);
+      page._after.push(function () { return function () { au.pause(); }; });
+      return add(s, add(el('div', 'rp-discwrap'), disc, hint), add(el('div', 'rp-recordtext'), el('p', 'rp-recordn', r.n), el('p', 'rp-text rp-big', b.text)));
+    },
+    // people, by photo. Each photo loads from the place that published it, with its credit.
+    people: function (b) {
+      var s = sec('rp-people'), g = el('div', 'rp-peoplegrid');
+      if (b.lead) { var l = photo(b.lead); l.className += ' rp-peoplelead'; l.querySelector('img').referrerPolicy = 'no-referrer'; s.appendChild(l); }
+      add(s, add(el('div', 'rp-peoplehead'), h2(b), paras(b.text, 'rp-text rp-big')));
+      b.people.forEach(function (x) {
+        var f = el('figure', 'rp-person'), i = el('img'), c = el('a', 'rp-credit', 'Photo: ' + x.credit); i.referrerPolicy = 'no-referrer'; i.loading = 'lazy'; i.alt = x.alt; i.style.objectPosition = x.at || '50% 50%'; i.onerror = function () { i.remove(); c.remove(); }; i.src = x.src;
+        c.href = x.from; c.target = '_blank'; c.rel = 'noopener';
+        g.appendChild(add(f, i, add(el('figcaption'), el('h3', null, x.name), el('p', null, x.text), c)));
+      });
+      return add(s, g);
+    },
+    // clips that open full screen with sound
+    clips: function (b, p) {
+      var s = sec('rp-shots rp-clips'), g = el('div', 'rp-shotgrid');
+      b.clips.forEach(function (x) { g.appendChild(add(el('div', 'rp-shot'), kit.demo({ img: x.clip + '.jpg', mini: x.clip + '-mini.mp4', full: x.clip + '.mp4', label: 'Watch with sound' }, x.name), add(el('div', 'rp-clipcap'), el('h3', null, x.name), el('p', null, x.text)))); });
+      return add(s, add(el('div', 'rp-shothead'), h2(b), b.text && paras(b.text, 'rp-text rp-big')), g);
+    },
+    // worlds from the Song Universe, big and small
+    worlds: function (b) {
+      var s = sec('rp-worlds'), g = el('div', 'rp-worldgrid');
+      b.worlds.forEach(function (x) { var f = el('figure', 'rp-world' + (x.wide ? ' rp-world--wide' : '')), i = el('img'); i.src = 'assets/work/song-universe/' + x.src + '.jpg'; i.alt = x.alt; i.loading = 'lazy'; i.width = x.wide ? 1600 : 900; i.height = x.wide ? 1000 : 900; g.appendChild(add(f, i, add(el('figcaption'), el('h3', null, x.name), el('p', null, x.text)))); });
+      return add(s, add(el('div', 'rp-shothead'), h2(b), b.text && paras(b.text, 'rp-text rp-big')), g);
+    },
+    // what Crates does, each part acted out with real album covers
+    does: function (b, p, page) {
+      var s = sec('rp-does'), g = el('div', 'rp-doesgrid'), C = b.covers;
+      function row(c, a) { var r = el('span', 'cr-row'); r.appendChild(cover(c)); r.appendChild(el('span', 'cr-bars')); if (a) r.className += ' ' + a; return r; }
+      function stars(n) { var x = el('span', 'cr-stars'); x.style.setProperty('--s', n); x.textContent = '★★★★★'; x.appendChild(el('span', null, '★★★★★')); return x; }
+      var acts = {
+        LOG: function (v) { add(v, cover(C[0]), add(el('span', 'cr-side'), stars(4.5), el('span', 'cr-note', 'Vinyl. Played it twice.'))); },
+        LISTS: function (v) { [['#C9A227', 1, 2], ['#4897CB', 3, 4], ['#B4473A', 5, 6]].forEach(function (x) { var k = el('span', 'cr-crate'); k.style.setProperty('--c', x[0]); add(v, add(k, cover(C[x[1]]), cover(C[x[2]]), el('i'))); }); },
+        QUEUE: function (v) { add(v, row(C[4]), row(C[3]), row(C[7], 'cr-move')); },
+        POSTS: function (v) { add(v, cover(C[5]), add(el('span', 'cr-side'), stars(5), el('span', 'cr-bars'), el('span', 'cr-bars cr-short'), el('span', 'cr-like', '♥'))); },
+        FRIENDS: function (v) { [1, 6, 2].forEach(function (n) { v.appendChild(add(el('span', 'cr-spin'), cover(C[n]))); }); },
+        TASTE: function (v) { [0, 3, 7, 2, 5, 6].forEach(function (n, i) { var k = cover(C[n]); if (i === 1 || i === 3 || i === 5) k.className += ' cr-pick'; v.appendChild(k); }); }
+      };
+      b.does.forEach(function (f) { var v = el('div', 'cr cr--' + f.name.toLowerCase()); v.setAttribute('aria-hidden', 'true'); acts[f.name](v); g.appendChild(add(el('div', 'rp-doing'), v, el('h3', null, f.name), el('p', null, f.text))); });
+      page._after.push(function () {
+        if (!('IntersectionObserver' in window)) return; var io = new IntersectionObserver(function (es) { es.forEach(function (e) { e.target.classList.toggle('on', e.isIntersecting); }); }, { root: page, threshold: .5 });
+        [].forEach.call(g.querySelectorAll('.cr'), function (v) { io.observe(v); }); return function () { io.disconnect(); };
+      });
+      return add(s, add(el('div', 'rp-shothead'), h2(b)), g);
     },
     list: function (b) {
       var ul = el('ul', 'rp-list'); b.list.forEach(function (t) { ul.appendChild(el('li', 'rp-line', t)); });
@@ -109,7 +192,7 @@
     }
   };
   draw.skills = draw.links;
-  var kinds = ['say', 'film', 'photo', 'strip', 'split', 'dots', 'rows', 'big', 'shots', 'bill', 'list', 'covers', 'showcase', 'links', 'skills'];
+  var kinds = ['say', 'film', 'photo', 'strip', 'split', 'dots', 'rows', 'big', 'shots', 'bill', 'through', 'record', 'people', 'clips', 'worlds', 'does', 'list', 'covers', 'showcase', 'links', 'skills'];
 
   function title(p, tag) {
     var h = el(tag, 'st-title rp-title' + (p.keepCase ? ' st-case' : ''));

@@ -248,6 +248,51 @@ footer{padding:3rem var(--gut) 3rem;font-size:.75rem;color:var(--dim)}
   *,*::before,*::after{animation:none!important;transition-duration:.01ms!important}
   .checks li{opacity:1}
 }
+
+/* ---------- hero wall: real clips of things the system made ---------- */
+.made{position:absolute;right:-9vw;top:-8svh;width:min(64vw,68rem);height:116svh;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.4vw;transform:perspective(1500px) rotateX(16deg) rotateY(-24deg) rotateZ(7deg);-webkit-mask-image:linear-gradient(90deg,transparent 4%,#000 42%);mask-image:linear-gradient(90deg,transparent 4%,#000 42%)}
+.made div{display:grid;gap:1.4vw;align-content:start;will-change:transform}
+.made div:nth-child(2){margin-top:-12svh}
+.made video,.made img{display:block;width:100%;aspect-ratio:16/10;object-fit:cover}
+
+/* ---------- the board, without the box ---------- */
+.board,.map,.stack{background:none;border:0;padding-left:0;padding-right:0}
+.lane+.lane{border:0}.lane h3{font-size:.85rem}
+.node,.node.on{background:var(--bg);border:0;border-bottom:6px solid var(--hair)}.node.on{border-color:var(--c)}
+.node b{font-weight:900;font-size:1.6rem;color:var(--soft)}.node small{font-size:.76rem;color:var(--soft)}.node .pulse{display:none}
+.node.on{transform:scale(1.12)}
+.wires path{stroke:color-mix(in srgb,var(--c) 38%,transparent);stroke-width:4}.wires path.on{stroke-width:8;stroke-dasharray:10 8;animation-duration:.5s}
+@keyframes flow{to{stroke-dashoffset:-18}}
+.packet{width:22px;height:22px;margin:-11px 0 0 -11px;box-shadow:none}
+.card{background:none;border:0;border-top:1px solid var(--hair)}
+@media (min-width:981px){
+  .agents{grid-template-columns:minmax(0,1fr);gap:1rem}.lanes{min-height:25rem}.lane{gap:1.9rem}.node{max-width:8.4rem}
+  .card{min-height:19rem}.card-body{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:.8rem 3rem;align-content:start}.card-body .art{grid-column:2;grid-row:1/3;margin:0}
+  .ctrl{align-self:start}.ctrl .btn.wide{min-width:14rem}
+}
+
+/* ---------- updates: the line every change rides ---------- */
+.line{position:relative;margin-top:3svh;overflow:hidden}
+.line svg{display:block;width:100%;height:auto}
+.line text{font-family:var(--disp);font-weight:900;text-transform:uppercase;fill:var(--ink)}
+.sleep{stroke:rgba(242,238,230,.2);stroke-width:36;stroke-dasharray:5 15;fill:none}
+.rail{fill:none;stroke-width:22;stroke:rgba(242,238,230,.55)}.railin{fill:none;stroke-width:16;stroke:var(--bg)}
+.sig{fill:#FF4B3A;transition:fill .3s}.sig.go{fill:#5BE37D}
+.car image{opacity:1}.car .edge{fill:none;stroke:var(--ink);stroke-width:3;transition:stroke .3s}.car.bad .edge{stroke:#FF4B3A;stroke-width:6}.car.good .edge{stroke:#5BE37D}
+.stop{position:absolute;left:59%;right:var(--gut);top:58%;display:grid;gap:1.1rem;justify-items:start}
+.stop h3{font-size:clamp(1.9rem,2.8vw,2.8rem);margin-bottom:.5rem}.stop p{max-width:36rem;font-size:1rem}
+.stop .btn{font-size:1rem;padding:1rem 1.4rem}
+.keep{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2rem;margin-top:9svh}
+.keep h3{font-size:1.7rem;line-height:1;margin-bottom:.6rem;color:var(--c)}
+.shown{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:2.5rem;align-items:center;margin-top:1.8rem}
+.shown video,.shown img{display:block;width:100%;aspect-ratio:16/10;object-fit:cover}
+.shown.none{grid-template-columns:minmax(0,1fr)}.shown.none .clip{display:none}
+@media (max-width:820px){
+  .hero{align-items:end}.made{width:128vw;right:-34vw;top:-6svh;height:74svh;-webkit-mask-image:linear-gradient(#000 45%,transparent 88%);mask-image:linear-gradient(#000 45%,transparent 88%)}
+  .node b{font-size:1.15rem}.node small{font-size:.7rem}.node.on{transform:none}
+  .shown{grid-template-columns:minmax(0,1fr)}.stop{position:static;padding:0 var(--gut);min-height:15rem;align-content:start}
+  .keep{grid-template-columns:minmax(0,1fr);gap:1.6rem}
+}
 </style>
 </head>
 <body>
@@ -255,16 +300,20 @@ footer{padding:3rem var(--gut) 3rem;font-size:.75rem;color:var(--dim)}
 <canvas id="dots" class="dots-canvas" aria-hidden="true"></canvas>
 <header class="top">
   <a class="back" href="index.html#personal">Back to portfolio</a>
-  <nav class="toc" aria-label="On this page"><a href="#agents">Agents</a><a href="#memory">Memory</a><a href="#stack">Stack</a><a href="#tokens">Tokens</a></nav>
+  <nav class="toc" aria-label="On this page"><a href="#agents">Agents</a><a href="#updates">Updates</a><a href="#memory">Memory</a><a href="#stack">Stack</a><a href="#tokens">Tokens</a></nav>
 </header>
 
 <main>
 <section class="hero">
+  <div class="made" id="made" aria-hidden="true">
+    <div><video src="assets/demos/lineup-3d.mp4" poster="assets/demos/lineup-3d.jpg" muted loop playsinline preload="metadata"></video><img src="assets/demos/crates.jpg" alt=""><video src="assets/demos/basement-mini.mp4" poster="assets/demos/basement.jpg" muted loop playsinline preload="metadata"></video><img src="assets/work/song-universe/galaxy.jpg" alt=""></div>
+    <div><img src="assets/work/song-universe/drake.jpg" alt=""><video src="assets/demos/universe-mini.mp4" poster="assets/demos/universe.jpg" muted loop playsinline preload="metadata"></video><video src="assets/demos/trackz-mini.mp4" poster="assets/demos/trackz.jpg" muted loop playsinline preload="metadata"></video><img src="assets/demos/lineup-map.jpg" alt=""></div>
+  </div>
   <div class="wrap">
     <h1><span>How I</span><span class="c-hq">build</span></h1>
     <p>I build apps, games, sites and videos with a crew of AI agents I set up and run myself. Here's how it works, one piece at a time.</p>
     <div class="cast" aria-label="Who is in the system">
-      <span><i style="background:var(--me)"></i>Me</span><span><i style="background:var(--hq)"></i>Virgil HQ</span><span><i style="background:var(--lead)"></i>21 project leads</span><span><i style="background:var(--work)"></i>Workers</span><span><i style="background:var(--proof)"></i>Proof and approval</span><span><i style="background:var(--live)"></i>Live</span>
+      <span><i style="background:var(--me)"></i>Me</span><span><i style="background:var(--hq)"></i>Virgil HQ</span><span><i style="background:var(--lead)"></i>Project leads</span><span><i style="background:var(--work)"></i>Workers</span><span><i style="background:var(--proof)"></i>Proof and approval</span><span><i style="background:var(--live)"></i>Live</span>
     </div>
   </div>
 </section>
@@ -307,6 +356,25 @@ footer{padding:3rem var(--gut) 3rem;font-size:.75rem;color:var(--dim)}
   </div>
 </section>
 
+<!-- 2. Updates -->
+<section class="lesson" id="updates" aria-labelledby="hup">
+  <div class="wrap">
+    <div class="lhead rv">
+      <h2 id="hup">Nothing skips a stop</h2>
+      <p class="intro">Every update to every project rides the same line. I work on a copy, so what people are using never moves until the end of it.</p>
+    </div>
+  </div>
+  <div class="line"><svg id="line" viewBox="0 30 1400 440" role="img" aria-label="A train of project updates riding a track with four stops: Build, Check, Finished and Live. A side track loops from Check back to Build."></svg><div class="stop"><div id="stop" aria-live="polite"></div><button class="btn press" id="yes" type="button">Yes, ship it</button></div></div>
+  <div class="wrap">
+    <div class="keep rv">
+      <div style="--c:var(--lead)"><h3>Every task leaves a note</h3><p>What changed, why, how it was checked and what's still open.</p></div>
+      <div style="--c:var(--hq)"><h3>Every night, one handoff</h3><p>HQ closes the day with one page: what got done and what's waiting on me.</p></div>
+      <div style="--c:var(--work)"><h3>Every morning, it reads it</h3><p>The next day starts from that page, so I never explain a project twice.</p></div>
+      <div style="--c:var(--proof)"><h3>Every week, a safety scan</h3><p>It checks the outside code my projects use for known security holes and warns me.</p></div>
+    </div>
+  </div>
+</section>
+
 <!-- 2. Memory -->
 <section class="lesson st-piece" id="memory" data-sym="wf-memory" aria-labelledby="h2a">
   <div class="wrap">
@@ -314,7 +382,7 @@ footer{padding:3rem var(--gut) 3rem;font-size:.75rem;color:var(--dim)}
       <div class="lhead rv">
       <span class="tag c-work"><i></i>Obsidian</span>
       <h2 id="h2a">A shared memory</h2>
-      <p class="intro">AI forgets everything when a chat ends. So everything I know lives in one Obsidian vault of plain text notes that link to each other. Each small square below stands for about five notes. Before an agent starts, it reads the ones it needs.</p>
+      <p class="intro">AI forgets everything when a chat ends. So everything I know lives in one Obsidian vault of plain text notes that link to each other. Each small square below stands for about ten notes. Before an agent starts, it reads the ones it needs.</p>
     </div>
       <div class="st-slot" aria-hidden="true"></div>
     </div>
@@ -346,7 +414,7 @@ footer{padding:3rem var(--gut) 3rem;font-size:.75rem;color:var(--dim)}
     <div class="stack rv">
       <div class="picker" id="picker" role="group" aria-label="Pick a project"></div>
       <div id="layers"></div>
-      <p class="what" id="what" aria-live="polite"></p>
+      <div class="shown" id="shown"><p class="what" id="what" aria-live="polite"></p><div class="clip" id="clip" aria-hidden="true"></div></div>
     </div>
   </div>
 </section>
@@ -439,7 +507,7 @@ footer{padding:3rem var(--gut) 3rem;font-size:.75rem;color:var(--dim)}
       var p = S('path', { d: d }); p.style.setProperty('--c', C[w[2]]); wires.appendChild(p); wireEls[w[0] + '-' + w[1]] = p;
     });
   }
-  function place(el, k, instant) { var c = center(k); el.style.transition = instant ? 'none' : ''; el.style.transform = 'translate(' + c[0] + 'px,' + (c[2] - 2) + 'px)'; }
+  function place(el, k, instant) { var c = center(k); el.style.transition = instant ? 'none' : ''; el.style.transform = 'translate(' + c[0] + 'px,' + (c[2] - (phone() ? 2 : 14)) + 'px)'; }
   function show(i, instant) {
     step = Math.max(0, Math.min(STEPS.length - 1, i)); var s = STEPS[step], col = C[s.c];
     Object.keys(nodes).forEach(function (k) { nodes[k].classList.toggle('on', s.on.indexOf(k) > -1); });
@@ -462,14 +530,14 @@ footer{padding:3rem var(--gut) 3rem;font-size:.75rem;color:var(--dim)}
 
   /* ---------- 2. the vault as a map: areas around Home, notes as squares, links as chords ---------- */
   var AREAS = [
-    ['Ideas', 392, C.work, 'Everything captured from my phone, sorted into folders automatically.'],
-    ['Projects', 318, C.hq, 'One folder per project: plans, specs, and a work log of every change.'],
-    ['Logs', 152, '#B9A6FF', 'A short log at the end of each working session, so the next one picks up where I left off.'],
-    ['School', 107, C.lead, 'Class notes, slides and study guides, one folder per class.'],
-    ['Virgil', 78, C.proof, 'The command center: the list of leads, the approval list, and proof files.'],
-    ['Orgs', 71, '#FF6FA8', 'Notes for University Union, Uncrowned, Loud and Clear and M&H.'],
-    ['Context', 31, C.live, 'One short briefing per project that every agent reads first.'],
-    ['Job Search', 21, C.me, 'Target companies, applications and interview prep.']
+    ['Ideas', 535, C.work, 'Everything captured from my phone, sorted into folders automatically.'],
+    ['Projects', 1212, C.hq, 'One folder per project: plans, specs, and a work log of every change.'],
+    ['Logs', 161, '#B9A6FF', 'A short log at the end of each working session, so the next one picks up where I left off.'],
+    ['School', 232, C.lead, 'Class notes, slides and study guides, one folder per class.'],
+    ['Virgil', 129, C.proof, 'The command center: the list of leads, the approval list, and proof files.'],
+    ['Orgs', 92, '#FF6FA8', 'Notes for University Union, Uncrowned, Loud and Clear and M&H.'],
+    ['Context', 44, C.live, 'One short briefing per project that every agent reads first.'],
+    ['Job Search', 77, C.me, 'Target companies, applications and interview prep.']
   ];
   var NAMED = {
     portfolio: ['Portfolio', 'Projects', 0.55, 'Projects/Portfolio', 'The site: how it\'s built, what\'s waiting on me, and its work log.', 'Read by: the Portfolio lead'],
@@ -478,7 +546,7 @@ footer{padding:3rem var(--gut) 3rem;font-size:.75rem;color:var(--dim)}
     ctx: ['Portfolio briefing', 'Context', 0.5, 'context/portfolio.md', 'The one-page briefing an agent reads before touching the site: what it is, how to preview it, what to avoid.', 'Read by: every agent that works on the site'],
     appr: ['Approvals', 'Virgil', 0.32, 'Virgil/command', 'One list of finished work waiting for my yes, each item with its proof.', 'Written by: every lead. Read by: HQ and me'],
     leads: ['Leads list', 'Virgil', 0.76, 'Virgil/command', 'Which chat runs which project, and how much freedom each one has earned.', 'Read by: HQ'],
-    inbox: ['Idea inbox', 'Ideas', 0.5, 'Ideas/', '391 ideas so far, each sorted into a folder within 30 minutes of sending it from my phone.', 'Filled by: Yapper'],
+    inbox: ['Idea inbox', 'Ideas', 0.5, 'Ideas/', 'More than 500 ideas so far, each sorted into a folder within 30 minutes of sending it from my phone.', 'Filled by: Yapper'],
     uu: ['University Union', 'Orgs', 0.5, 'Orgs/UU', 'Content calendars, post ideas and analytics for the page I run.', 'Read by: the University Union lead'],
     cls: ['Classes', 'School', 0.5, 'School/', 'Notes and slides for each class, so a study guide is one ask away.', 'Read by: the School lead'],
     log: ['Session logs', 'Logs', 0.5, 'conversations/', 'What got done, what\'s open and what\'s next, written when a session closes.', 'Written by: every lead at the end of a session'],
@@ -495,7 +563,7 @@ footer{padding:3rem var(--gut) 3rem;font-size:.75rem;color:var(--dim)}
       var span = Math.pow(A[1], 0.62) / tot * Math.PI * 2, a0 = ang + gapA / 2, a1 = ang + span - gapA / 2, g = S('g', { class: 'sec' });
       var large = (a1 - a0) > Math.PI ? 1 : 0, rr = R1 + 26;
       g.appendChild(S('path', { class: 'ring', stroke: A[2], d: 'M' + (CX + Math.cos(a0) * rr) + ',' + (CY + Math.sin(a0) * rr) + ' A' + rr + ',' + rr + ' 0 ' + large + ' 1 ' + (CX + Math.cos(a1) * rr) + ',' + (CY + Math.sin(a1) * rr) }));
-      var n = Math.round(A[1] / 5);
+      var n = Math.round(A[1] / 10);
       for (var i = 0; i < n; i++) {
         var t = a0 + 0.04 + r() * (a1 - a0 - 0.08), d = R0 + 18 + Math.sqrt(r()) * (R1 - R0 - 18), s = 3 + r() * 2.6;
         g.appendChild(S('rect', { x: (CX + Math.cos(t) * d - s / 2).toFixed(1), y: (CY + Math.sin(t) * d - s / 2).toFixed(1), width: s.toFixed(1), height: s.toFixed(1), fill: A[2], opacity: (0.35 + r() * 0.5).toFixed(2) }));
@@ -590,6 +658,7 @@ footer{padding:3rem var(--gut) 3rem;font-size:.75rem;color:var(--dim)}
     'Uncrowned app': [['TypeScript', 'Next.js and React', 'Prisma', 'Postgres on Neon', 'Vercel'], 'A fight-night app built as a pitch, with a daily job on Vercel that refreshes the data.'],
     'Yapper': [['TypeScript', 'Next.js and React', 'Postgres on Neon', 'Vercel', 'yt-dlp', 'Notes in the vault'], 'A phone shortcut posts to a web app on Vercel, and my Mac pulls each idea into the vault as a sorted note.'],
     'Clip Kit': [['Python', 'ffmpeg', 'yt-dlp', 'Whisper on device', 'Pillow', 'My Mac'], 'Python scripts that find the big moments in long streams, transcribe them on my Mac, and cut captioned clips with ffmpeg.'],
+    'Song Universe': [['JavaScript', 'Three.js', 'Python', 'ffmpeg', 'My Mac'], 'Python turns my playlist into a map, and Three.js draws it as galaxies, stars and planets. It runs on my Mac and stays private.'],
     'What-if videos': [['TypeScript', 'Remotion', 'Three.js', 'ffmpeg'], 'Short animated explainers built in code: Remotion turns React and Three.js scenes into video.']
   };
   var picker = document.getElementById('picker'), layers = document.getElementById('layers'), what = document.getElementById('what'), chipEls = {};
@@ -604,6 +673,9 @@ footer{padding:3rem var(--gut) 3rem;font-size:.75rem;color:var(--dim)}
     [].forEach.call(picker.children, function (b) { b.setAttribute('aria-pressed', b.textContent === p ? 'true' : 'false'); });
     Object.keys(chipEls).forEach(function (c) { chipEls[c].classList.toggle('on', PROJ[p][0].indexOf(c) > -1); });
     what.innerHTML = '<b>' + p + ':</b> ' + PROJ[p][1];
+    var c = { 'Crates': 'crates-mini.mp4', 'Lineup': 'lineup-3d.mp4', 'Run Lab': 'runlab.jpg', 'The Basement': 'basement-mini.mp4', 'Song Universe': 'universe-mini.mp4', 'Portfolio': 'trackz-mini.mp4' }[p], box = document.getElementById('clip');
+    document.getElementById('shown').classList.toggle('none', !c); box.textContent = '';
+    if (c) { var m = document.createElement(/mp4$/.test(c) ? 'video' : 'img'); if (m.tagName === 'VIDEO') { m.muted = m.loop = m.playsInline = true; m.preload = 'metadata'; } m.src = 'assets/demos/' + c; box.appendChild(m); if (window._play && m.tagName === 'VIDEO') window._play(m); }
   }
   pickProj('Crates');
 
@@ -623,6 +695,61 @@ footer{padding:3rem var(--gut) 3rem;font-size:.75rem;color:var(--dim)}
   document.getElementById('teOn').onclick = function () { setTE(true); }; document.getElementById('teOff').onclick = function () { setTE(false); };
   setTE(false);
 
+  /* ---------- hero wall drifts as you scroll; clips only run while they're on screen ---------- */
+  var made = document.getElementById('made').children;
+  if (!reduced) addEventListener('scroll', function () { if (scrollY < innerHeight) { made[0].style.transform = 'translateY(' + -scrollY * .28 + 'px)'; made[1].style.transform = 'translateY(' + scrollY * .16 + 'px)'; } }, { passive: true });
+  var vio = new IntersectionObserver(function (es) { es.forEach(function (e) { if (!e.target.isConnected) { e.target.pause(); vio.unobserve(e.target); } else if (e.isIntersecting && !reduced) e.target.play().catch(function () {}); else e.target.pause(); }); });
+  window._play = function (v) { vio.observe(v); };
+  [].forEach.call(document.querySelectorAll('.made video, .clip video'), window._play);
+
+  /* ---------- updates: the train ---------- */
+  (function () {
+    var svg = document.getElementById('line'), text = document.getElementById('stop'), yes = document.getElementById('yes'), Y = 190, XL = 'http://www.w3.org/1999/xlink';
+    var STOPS = [[190, 'Build', C.lead], [560, 'Check', C.work], [930, 'Finished', C.hq], [1290, 'Live', C.live]];
+    var SAY = [['Build', 'I build with AI on a copy of the project. The version people use stays exactly as it is.'],
+      ['Check', 'Different agents test it, on a computer and a phone. One of these broke, so it goes back around to get fixed.'],
+      ['Finished', 'Fixed, checked again, and parked with the proof. The light stays red until I say yes. Today, that\'s you.'],
+      ['Live', 'I send it out myself. The old version is kept, so I can always go back.']];
+    function track(d) { var g = S('g', {}); g.appendChild(S('path', { d: d, class: 'rail' })); g.appendChild(S('path', { d: d, class: 'railin' })); g.appendChild(S('path', { d: d, class: 'sleep' })); svg.appendChild(g); return g.firstChild; }
+    var loop = track('M660,190 C800,190 800,370 660,370 L200,370 C60,370 60,190 200,190'), main = track('M-700,190 L2200,190');
+    var sigs = STOPS.map(function (p) {
+      var g = S('g', {}), t = S('text', { x: p[0], y: 84, 'text-anchor': 'middle', 'font-size': 62 }); t.textContent = p[1]; t.style.fill = p[2]; g.appendChild(t);
+      g.appendChild(S('rect', { x: p[0] + 93, y: 118, width: 5, height: 58, fill: 'rgba(242,238,230,.55)' })); var s = S('circle', { cx: p[0] + 95.5, cy: 116, r: 12, class: 'sig' }); g.appendChild(s); svg.appendChild(g); return s;
+    });
+    var cars = ['', 'crates.jpg', 'lineup-3d.jpg', 'trackz.jpg'].map(function (f, i) {
+      var g = S('g', { class: 'car' });
+      if (!i) { g.appendChild(S('path', { d: 'M-46,-32 H18 L48,0 L18,32 H-46 Z', fill: C.hq })); }
+      else { var im = S('image', { x: -52, y: -34, width: 104, height: 68, preserveAspectRatio: 'xMidYMid slice' }); im.setAttribute('href', 'assets/demos/' + f); g.appendChild(im); g.appendChild(S('rect', { x: -52, y: -34, width: 104, height: 68, class: 'edge' })); }
+      svg.appendChild(g); return g;
+    });
+    var head = 190, lost = null, L = loop.getTotalLength(), run = 0, stage = -1, cam = 0, GAP = 114;
+    function put(g, x, y, a) { g.setAttribute('transform', 'translate(' + x + ',' + y + ') rotate(' + a + ')'); }
+    function draw() {
+      cars.forEach(function (g, i) {
+        if (i === 3 && lost !== null) { var q = loop.getPointAtLength(lost), n = loop.getPointAtLength(Math.min(L, lost + 2)), a = Math.atan2(n.y - q.y, n.x - q.x) * 180 / Math.PI; put(g, q.x, q.y, a); }
+        else put(g, head - i * GAP, Y, 0);
+      });
+      var w = phone() ? 620 : 1400; cam = Math.max(0, Math.min(1400 - w, (lost !== null ? loop.getPointAtLength(lost).x : head - 130) - w / 2)); svg.setAttribute('viewBox', cam + ' 30 ' + w + ' ' + (phone() ? 400 : 440));
+    }
+    function say(n) { if (stage === n) return; stage = n; text.innerHTML = '<h3 style="color:' + STOPS[n][2] + '">' + SAY[n][0] + '</h3><p>' + SAY[n][1] + '</p>'; sigs.forEach(function (s, i) { s.classList.toggle('go', i < n || n === 3); }); }
+    function go(from, to, ms, set) { var id = run; return new Promise(function (done) { if (reduced) { set(to); draw(); return done(); } var t0 = performance.now(); (function f(t) { if (id !== run) return; var x = Math.min(1, Math.max(0, (t - t0) / ms)), e = x < .5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2; set(from + (to - from) * e); draw(); if (x < 1) requestAnimationFrame(f); else done(); })(t0); }); }
+    function wait(ms) { var id = run; return new Promise(function (d) { setTimeout(function () { if (id === run) d(); }, reduced ? 0 : ms); }); }
+    var H = function (v) { head = v; };
+    function ride() {
+      run++; head = 190; lost = null; cars[3].classList.remove('bad', 'good'); yes.style.visibility = 'hidden'; say(0); draw();
+      wait(1700).then(function () { return go(190, 760, 2300, H); })
+        .then(function () { say(1); return wait(900); }).then(function () { cars[3].classList.add('bad'); return wait(1000); })
+        // the broken one backs out onto the loop while the others wait
+        .then(function () { return go(760, 1002, 900, H); }).then(function () { lost = 0; return go(0, L, 3600, function (v) { lost = v; }); })
+        .then(function () { cars[3].classList.remove('bad'); cars[3].classList.add('good'); lost = null; var x0 = 200; return go(x0, 1002 - 3 * GAP, 1300, function (v) { late = v; }); })
+        .then(function () { late = null; say(2); yes.textContent = 'Yes, ship it'; yes.style.visibility = 'visible'; });
+    }
+    var late = null, base = put; put = function (g, x, y, a) { if (g === cars[3] && late !== null) x = late; base(g, x, y, a); };
+    yes.onclick = function () { if (stage === 3) return ride(); sigs[2].classList.add('go'); yes.style.visibility = 'hidden'; wait(500).then(function () { say(3); return go(1002, 1390, 1900, H); }).then(function () { yes.textContent = 'Run it again'; yes.style.visibility = 'visible'; }); };
+    say(0); draw(); yes.style.visibility = 'hidden'; addEventListener('resize', draw);
+    new IntersectionObserver(function (es, o) { if (es[0].isIntersecting) { o.disconnect(); ride(); } }, { threshold: .6 }).observe(svg);
+  })();
+
   /* ---------- reveal once, and mark the section on screen ---------- */
   var rv = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('in'); rv.unobserve(e.target); if (e.target.classList.contains('agents')) layoutAgents(); } }); }, { rootMargin: '0px 0px -12% 0px' });
   [].forEach.call(document.querySelectorAll('.rv'), function (el) { rv.observe(el); });
@@ -632,6 +759,6 @@ footer{padding:3rem var(--gut) 3rem;font-size:.75rem;color:var(--dim)}
 })();
 </script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.134.0/build/three.min.js" integrity="sha384-9EQoUIJYrv09/oYhSxnw1VpLcfPw3BM9dE7+D/3wGUPeLLa7F9Z6OAoD+i/M6FK9" crossorigin="anonymous"></script>
-<script src="dots.js?v=20261227a"></script>
+<script src="dots.js?v=20261227c"></script>
 </body>
 </html>
