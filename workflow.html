@@ -272,7 +272,8 @@ footer{padding:3rem var(--gut) 3rem;font-size:.75rem;color:var(--dim)}
 }
 
 /* ---------- updates: the line every change rides ---------- */
-.line{position:relative;margin-top:3svh;overflow:hidden}
+.line{position:relative;margin-top:3svh}
+@media (min-width:821px){.line{padding-bottom:6.5rem}.line .stop{top:calc((100% - 6.5rem)*.58)}}
 .line svg{display:block;width:100%;height:auto}
 .line text{font-family:var(--disp);font-weight:900;text-transform:uppercase;fill:var(--ink)}
 .sleep{stroke:rgba(242,238,230,.2);stroke-width:36;stroke-dasharray:5 15;fill:none}
