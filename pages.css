@@ -69,6 +69,11 @@ html.rp-open{overflow:hidden}
 .rp-units{display:grid;grid-template-columns:25fr 25fr;column-gap:calc(100% * 6 / 56);margin:0}
 .rp-units dt{font-family:var(--font-display);font-weight:900;font-size:clamp(2.4rem,5vw,4.6rem);line-height:.95}
 .rp-units dd{margin:0;color:var(--st-soft);font-size:.95rem}
+/* three drawings, a name under each */
+.rp-dots--trio .rp-fig{justify-self:center;width:min(100%,calc(44svh * 3.571));align-content:center;grid-template-rows:auto auto;gap:1.6rem}
+.rp .rp-dots--trio .st-slot{height:auto;aspect-ratio:1500/420}
+.rp-dots--trio .rp-units{grid-template-columns:repeat(3,minmax(0,1fr));column-gap:clamp(.8rem,2.5vw,2.5rem)}
+.rp-dots--trio .rp-units dt{font-size:clamp(1.35rem,2.7vw,2.7rem);text-transform:uppercase;line-height:1;margin-bottom:.5rem}
 .rp-alt{display:none}
 .no-dots .rp-alt{display:grid;place-items:center;height:100%;font:900 clamp(5rem,20vw,16rem)/.86 var(--font-display);text-transform:uppercase}
 
@@ -81,6 +86,35 @@ html.rp-open{overflow:hidden}
 .rp-row h3{font-family:var(--font-display);font-weight:700;text-transform:uppercase;font-size:clamp(1.9rem,3vw,3rem);line-height:1;letter-spacing:.015em;margin:0 0 .6rem;text-wrap:balance}
 .rp-row p{color:var(--st-soft);max-width:56ch}
 .rp-line{max-width:none;line-height:1.6}
+
+/* clip smaller than the page, with room for the words beside it */
+.rp-split--wide{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)}
+.rp-side .st-go{margin-top:2rem}
+
+/* the play mark sits low so it never covers a clip's own title */
+.rp-film .st-demo::after{top:auto;bottom:3.6rem}
+
+/* clips of the work in progress */
+.rp-shothead .rp-text{margin-top:1.4rem}
+.rp-shotgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(3rem,7vw,6rem) clamp(1.2rem,3vw,3rem);margin-top:clamp(2rem,4vw,3.5rem)}
+.rp-shot{margin:0}
+.rp-shot:first-child{grid-column:1/-1}
+.rp-shot video{display:block;width:100%;height:auto;outline:1px solid var(--st-hair)}
+.rp-shot figcaption{margin-top:1.3rem}
+.rp-shot h3{font-family:var(--font-display);font-weight:700;text-transform:uppercase;font-size:clamp(1.8rem,2.6vw,2.7rem);line-height:1;letter-spacing:.015em;margin:0 0 .6rem}
+.rp-shot p{color:var(--st-soft);max-width:54ch;text-wrap:pretty}
+
+/* the artist's bill */
+.rp-billtop{display:grid;grid-template-columns:minmax(0,24rem) minmax(0,1fr);gap:clamp(2rem,6vw,7rem);align-items:end}
+.rp-billtop .rp-h{font-size:clamp(3rem,8vw,8.4rem)}
+.rp-billtop>:only-child{grid-column:1/-1}
+.rp-sleeve{display:block;text-decoration:none;font-size:.9rem;color:var(--st-soft)!important}
+.rp-sleeve img{display:block;width:100%;height:auto;aspect-ratio:1;background:rgba(var(--text-rgb),.05);outline:1px solid var(--st-hair);margin-bottom:.9rem;opacity:0;transition:opacity .4s}
+.rp-sleeve.on img{opacity:1}
+.rp-sleeve:hover img{outline-color:var(--accent)}
+.rp-billing{list-style:none;margin:clamp(4rem,9vw,8rem) 0 0;padding:0;display:grid;gap:clamp(2.2rem,4.5vw,4rem);text-align:center}
+.rp-billing b{display:block;font-family:var(--font-display);font-weight:900;text-transform:uppercase;font-size:clamp(3rem,10.5vw,10.5rem);line-height:.88;letter-spacing:.01em;margin:.5rem 0 .7rem}
+.rp-billsmall{display:block;font-size:1.05rem;line-height:1.5;color:var(--st-soft);max-width:44ch;margin-inline:auto}
 
 /* names, as large as they go */
 .rp-names{list-style:none;margin:0;padding:0;font-family:var(--font-display);font-weight:900;text-transform:uppercase;font-size:clamp(2.9rem,10.4vw,10rem);line-height:.9;letter-spacing:.01em}
@@ -117,6 +151,11 @@ html.rp-open{overflow:hidden}
   .rp-big{font-size:1rem}
   .rp-sec{margin-top:6.5rem}
   .rp-split,.rp-split--tall,.rp-split--tall.rp-flip,.rp-rows{grid-template-columns:minmax(0,1fr);gap:1.8rem}
+  .rp-split--wide{grid-template-columns:minmax(0,1fr)}
+  .rp-shotgrid,.rp-billtop{grid-template-columns:minmax(0,1fr)}
+  .rp-sleeve{max-width:17rem}
+  .rp-billsmall{font-size:.95rem}
+  .rp-dots--trio .rp-units dd{font-size:.8rem;line-height:1.45}
   .rp-flip>:first-child{order:0}
   .rp-right .rp-text,.rp-bigs .rp-text{margin-left:0}
   .rp-head{position:static}

@@ -16,7 +16,7 @@
     var show = function (r) { $('[data-sym]', r).forEach(function (e) { var sl = e.querySelector('.st-slot'); if (sl) sl.style.backgroundImage = e.dataset.sym.indexOf(':') < 0 ? 'url(' + src4(e.dataset.sym) + ')' : 'none'; }); };
     show(); window._dotsScope = function (r) { if (r) show(r); };
   }
-  function src4(id) { return ('assets/dots/' + id + ({ lineup: '.svg', crates: '.svg', basement: '.svg', runlab: '.svg', claude: '.svg' }[id] || (id.indexOf('wf-') === 0 ? '.svg' : '.png'))) + '?v=11'; }
+  function src4(id) { return ('assets/dots/' + id + ({ lineup: '.svg', 'espys-three': '.svg', crates: '.svg', basement: '.svg', runlab: '.svg', claude: '.svg' }[id] || (id.indexOf('wf-') === 0 ? '.svg' : '.png'))) + '?v=12'; }
   if (!canvas || typeof THREE === 'undefined') { plain(); return; }
 
   /* ---------- stage ---------- */

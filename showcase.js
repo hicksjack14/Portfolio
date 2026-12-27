@@ -71,7 +71,7 @@
     var steps = h('div', 'rp-list');
     d.steps.forEach(function (st) { steps.appendChild(add(h('div', 'rp-row'), h('h3', null, st.t), h('p', null, st.d))); });
     ch.appendChild(add(h('div', 'rp-rows'), add(h('div', 'rp-head'), kicker(d.kicker), tagline(d.tagline), h('p', 'sc-lead', d.sub), h('p', 'sc-body', d.problem)), steps));
-    var ap = appShowcase(d.app); ch._vids = [ap._video]; ch.appendChild(reveal(ap, 0));
+    if (d.app) { var ap = appShowcase(d.app); ch._vids = [ap._video]; ch.appendChild(reveal(ap, 0)); }
     if (d.stills) ch.appendChild(stillsGrid(d.stills));
 
     // three sides: ruled lists, one column each

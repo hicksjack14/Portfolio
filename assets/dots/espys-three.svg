@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1500 420" width="1500" height="420">
+<!-- One picture per honoree: a triple jump into the sand, a racing bike, a pair of gymnastics rings -->
+<g fill="none" stroke="#F0EDE8" stroke-width="20" stroke-linecap="round">
+<path d="M30 330 A54 80 0 0 1 138 330"/><path d="M138 330 A68 140 0 0 1 274 330"/><path d="M274 330 A84 245 0 0 1 442 330"/>
+</g>
+<path d="M20 372 H360" stroke="#F0EDE8" stroke-width="20" stroke-linecap="round"/><path d="M380 360 H480 V404 H380 Z" fill="#C9A227"/>
+<g fill="none" stroke="#F0EDE8" stroke-width="20" stroke-linecap="round" stroke-linejoin="round">
+<circle cx="630" cy="290" r="98"/><circle cx="890" cy="290" r="98"/></g>
+<g fill="none" stroke="#C9A227" stroke-width="18" stroke-linecap="round" stroke-linejoin="round">
+<path d="M630 290 L700 140 H845 L748 290 Z M700 140 L748 290"/><path d="M890 290 L832 92 H880 Q908 92 900 122"/><path d="M700 140 L688 104 M655 104 H722"/></g>
+<g fill="none" stroke="#F0EDE8" stroke-width="16"><path d="M1165 14 V214"/><path d="M1375 14 V214"/></g>
+<g fill="none" stroke="#C9A227" stroke-width="24"><circle cx="1165" cy="298" r="78"/><circle cx="1375" cy="298" r="78"/></g>
+</svg>

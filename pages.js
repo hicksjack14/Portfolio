@@ -32,7 +32,8 @@
     strip: function (b) { var s = sec('rp-strip'); b.strip.forEach(function (p) { s.appendChild(photo(p)); s.lastChild.style.flexGrow = (p.w / p.h).toFixed(4); }); return s; },
     split: function (b, p) {
       var s = sec('rp-split' + (b.flip ? ' rp-flip' : '')), t = el('div', 'rp-side');
-      add(t, h2(b), paras(b.text, 'rp-text rp-big'), b.demo && kit.demo(b.demo, name(p)));
+      add(t, h2(b), paras(b.text, 'rp-text rp-big'), b.demo && kit.demo(b.demo, name(p)), b.link && out(b.link[0], b.link[1]));
+      if (b.wide) s.classList.add('rp-split--wide');
       var tall = b.split.demo && b.split.demo.tall;
       if (tall || (b.split.w && b.split.h > b.split.w)) s.classList.add('rp-split--tall');
       return add(s, b.split.demo ? kit.demo(b.split.demo, name(p)) : photo(b.split), t);
@@ -42,6 +43,7 @@
       s.dataset.sym = b.dots; s.classList.add('rp-dots--' + b.dots.split(':')[0]);
       slot.setAttribute('aria-hidden', 'true');
       if (b.alt) slot.appendChild(el('span', 'rp-alt' + (b.keepCase ? ' st-case' : ''), b.alt));
+      if (b.look) s.classList.add('rp-dots--' + b.look);
       if (b.labels) { var l = el('dl', 'rp-units'); b.labels.forEach(function (x) { add(l, add(el('div'), el('dt', null, x[0]), el('dd', null, x[1]))); }); }
       add(c, h2(b), b.text && paras(b.text));
       return add(s, add(k, add(el('div', 'rp-fig'), slot, l), c));
@@ -55,6 +57,32 @@
       var ul = el('ul', 'rp-names'); b.big.forEach(function (n) { ul.appendChild(el('li', null, n)); });
       ul.style.setProperty('--len', Math.max.apply(0, b.big.map(function (n) { return n.length; })));
       return add(sec('rp-bigs'), b.first && paras(b.first, 'rp-text rp-big rp-first'), ul, b.text && paras(b.text, 'rp-text rp-big'));
+    },
+    // clips with a heading and a line each; the first runs the full width
+    shots: function (b, p, page) {
+      var s = sec('rp-shots'), g = el('div', 'rp-shotgrid');
+      b.shots.forEach(function (x) {
+        var f = el('figure', 'rp-shot'), v = el('video');
+        v.muted = v.loop = v.playsInline = true; v.setAttribute('muted', ''); v.setAttribute('playsinline', ''); v.preload = 'none';
+        v.width = x.w; v.height = x.h; v.poster = 'assets/demos/' + x.clip + '.jpg'; v.dataset.src = 'assets/demos/' + x.clip + '.mp4'; v.setAttribute('aria-label', x.alt);
+        if (kit.reduced) v.controls = true;
+        if (!kit.watch) { v.src = v.dataset.src; v.controls = true; }
+        g.appendChild(add(f, v, add(el('figcaption'), el('h3', null, x.name), el('p', null, x.text))));
+      });
+      page._after.push(function () { var vs = [].slice.call(g.querySelectorAll('video')); if (kit.watch) vs.forEach(function (v) { kit.watch.observe(v); }); return function () { vs.forEach(function (v) { if (kit.watch) kit.watch.unobserve(v); v.pause(); }); }; });
+      return add(s, add(el('div', 'rp-shothead'), h2(b), b.text && paras(b.text, 'rp-text rp-big')), g);
+    },
+    // an artist's run: her record on one side, then what happened, as lines on a bill
+    bill: function (b) {
+      var s = sec('rp-bill'), a = el('a', 'rp-sleeve'), m = el('img'), ol = el('ul', 'rp-billing');
+      a.href = b.sleeve.href; a.target = '_blank'; a.rel = 'noopener'; m.alt = b.sleeve.alt; m.width = m.height = 1000;
+      m.onload = function () { a.classList.add('on'); };
+      fetch('https://itunes.apple.com/search?term=' + encodeURIComponent(b.sleeve.find) + '&entity=song&limit=10').then(function (r) { return r.json(); }).then(function (d) {
+        var hit = (d.results || []).filter(function (r) { return r.artistName === b.sleeve.artist && r.trackName === b.sleeve.track; })[0];
+        if (hit) m.src = hit.artworkUrl100.replace('100x100', '1000x1000'); else a.remove();
+      }).catch(function () { a.remove(); });
+      b.bill.forEach(function (r) { ol.appendChild(add(el('li'), el('span', 'rp-billsmall', r[0]), el('b', null, r[1]), el('span', 'rp-billsmall', r[2]))); });
+      return add(s, add(el('div', 'rp-billtop'), add(a, m, el('span', null, b.sleeve.cap)), add(el('div'), h2(b), paras(b.text, 'rp-text rp-big'))), ol);
     },
     list: function (b) {
       var ul = el('ul', 'rp-list'); b.list.forEach(function (t) { ul.appendChild(el('li', 'rp-line', t)); });
@@ -81,7 +109,7 @@
     }
   };
   draw.skills = draw.links;
-  var kinds = ['say', 'film', 'photo', 'strip', 'split', 'dots', 'rows', 'big', 'list', 'covers', 'showcase', 'links', 'skills'];
+  var kinds = ['say', 'film', 'photo', 'strip', 'split', 'dots', 'rows', 'big', 'shots', 'bill', 'list', 'covers', 'showcase', 'links', 'skills'];
 
   function title(p, tag) {
     var h = el(tag, 'st-title rp-title' + (p.keepCase ? ' st-case' : ''));

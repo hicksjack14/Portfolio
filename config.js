@@ -111,7 +111,7 @@ SITE_CONFIG.stage = {
   personal: [
     { sym: "lineup", title: "Lineup", role: "Co-creator and project lead",
       text: "A recruiting network for rugby. Players build a real profile, and coaches actually find them.",
-      demo: { img: "lineup-trailer.jpg", mini: "lineup-trailer-mini.mp4", full: "../work/lineup/media/lineup-trailer.mp4", label: "Watch the trailer" },
+      demo: { img: "lineup-breakdown.jpg", mini: "lineup-breakdown-mini.mp4", full: "../work/lineup/media/lineup-breakdown.mp4", label: "Watch it break down a match" },
       page: "lineup", pageLabel: "The case study" },
     { sym: "crates", title: "Crates", role: "Letterboxd for music",
       text: "Rate albums, build crates, and see what your friends are spinning. Live, with real users.",
@@ -155,6 +155,8 @@ SITE_CONFIG.stage = {
 //   strip  several photos in a row
 //   dots   a stop where the field builds something: word:ON|AIR, count:700:+700 (exactly 700 dots), bars:500,450:25, feeds:4
 //   rows   a name and a line each, like the resume. big: just the names, large
+//   shots  clips with a heading and a line each, the first one full width
+//   bill   an artist: her record (cover from Apple's public search), then what happened
 //   list   plain lines
 //   links  buttons out
 SITE_CONFIG.pages = {
@@ -170,7 +172,9 @@ SITE_CONFIG.pages = {
         { dots: "bars:500,450:25", title: "One dot for every 1,000 engagements",
           labels: [["500K", "Aug 25 to Sep 25"], ["450K", "Sep 25 to Oct 25"]] },
         { photo: { src: "assets/work/university-union/block-party.webp", w: 1800, h: 1350, cap: "Myself with the socials board after a successful night at Block Party" } },
-        { list: ["Serve as primary liaison between the social media board and all other UU boards",
+        { list: ["Co-lead content strategy across every platform with Elenore",
+                 "Plan the weekly content schedule",
+                 "Serve as primary liaison between the social media board and all other UU boards",
                  "Coordinate with external organizations to amplify event marketing reach",
                  "Develop reels, stories, and captions aligned with a content planning calendar"], title: "What I do" },
         { links: [["View on Instagram", "https://www.instagram.com/universityunion/"]],
@@ -178,12 +182,14 @@ SITE_CONFIG.pages = {
       ] },
 
     { slug: "loud-and-clear", sym: "otn", title: ["Loud and", "Clear"], role: "Music journalist, Orange Television Network", when: "Jan 2025 to now, Syracuse",
-      lead: "I am the show's music journalist: I write my own questions and interview the talent for 5 to 10 minutes, and those interviews run in the same episodes as the performances.",
+      lead: "Loud and Clear puts live performances on Orange Television Network, Syracuse's student station. I sit down with the artists.",
       blocks: [
-        { film: { img: "lac.jpg", mini: "lac-mini.mp4", full: "lac-full.mp4", label: "Watch the interview" } },
+        { split: { demo: { img: "lac.jpg", mini: "lac-mini.mp4", full: "lac-full.mp4", label: "Watch full screen" } }, wide: true, title: "I write every question",
+          text: ["Each interview runs 5 to 10 minutes and airs in the same episode as the performance.", "This one is my conversation with Daniel Mason, from October 2026."],
+          link: ["The whole episode", "https://www.youtube.com/watch?v=YCOf3qyZrRA"] },
         { rows: [["Camera operator", "I started on Loud and Clear as a camera operator."],
                  ["Day of show", "By my second semester I was running day of show."],
-                 ["Technical Director and talent booker", "I did A&R research to fully lock in our shoot schedule, and took each episode from outreach through the final YouTube upload."],
+                 ["Technical Director and talent booker", "I did A&R research, reached out to artists and booked more than 10 of them to lock in our shoot schedule. I took each episode from that first message through the final YouTube upload."],
                  ["Music journalist", "Now I am in front of the camera. I hope to step into the EP role next semester."]],
           title: "Four jobs, one show", beside: { src: "assets/resume/otn-camera.webp", w: 675, h: 900, alt: "Jack Hicks running a camera at a Loud and Clear shoot" } },
         { dots: "feeds:4", alt: "1 2 3 4", title: "Two to four cameras, cut live", text: "As Technical Director I sat at the switcher during live shoots, cutting between 2 to 4 camera feeds in real time." },
@@ -212,18 +218,25 @@ SITE_CONFIG.pages = {
     { slug: "the-espys", sym: "espys", title: ["The", "ESPYs"], keepCase: true, role: "Talent escort", when: "July 15, 2026, New York",
       lead: "I worked as a Talent Escort at The ESPYs, ESPN's annual awards show honoring the best in sports.",
       blocks: [
-        { big: ["Kelis Armstrong", "Julia Howe", "Samuel Phillips"], text: "I was assigned to escort these three throughout the night, and spent the rest of the show moving around other talent as needed." },
+        { dots: "espys-three", look: "trio", title: "The three I looked after",
+          labels: [["Kelis Armstrong", "Triple jumper at Howard. Uses track to teach health in Washington, D.C."],
+                   ["Julia Howe", "Team USA triathlete. Founded Hitting The Wall, health education for girls in sport."],
+                   ["Samuel Phillips", "Gymnast at Nebraska and Illinois. Works on inclusion in college sports."]],
+          text: "All three were there as honorees of the 2026 Billie Jean King Youth Leadership Award. I was assigned to escort them throughout the night, and spent the rest of the show moving around other talent as needed." },
         { dots: "word:ONE LIVE|NIGHT", alt: "One live night", text: "Getting to work the full event and see a live production at that scale up close was one of the most exciting things I've done." },
-        { links: [["Visit The ESPYs", "https://www.espn.com/espys/"]], skills: "Live events, talent handling, broadcast." }
+        { links: [["Meet the honorees", "https://www.espn.com/espn/citizenship/story/_/page/Billie-Jean-King-Youth-Leadership-Award/billie-jean-king-youth-leadership-award"], ["Visit The ESPYs", "https://www.espn.com/espys/"]], skills: "Live events, talent handling, broadcast." }
       ] },
 
     { slug: "mh-inc", sym: "mh", title: ["M&H Inc."], role: "Talent representative", when: "Jan to May 2026, Syracuse",
       lead: "Co-founded with Nehru Madan through TRF 430, M&H Inc. was a student-run talent agency built around one idea: give artists what they need to move, and then get out of the way.",
       blocks: [
-        { rows: [["Song of the Year", "Our client, Isabella Allon, won it at the Otto Awards."],
-                 ["A music video", "Shot for her upcoming release."],
-                 ["Opening for West 22nd", "April 25, for a band with nearly one million monthly listeners on Spotify."]],
-          title: "Isabella Allon", text: "We signed and managed her, helped develop her creative vision, connected her to real opportunities, and made sure she stayed in full control of who she is." },
+        { bill: [["Won", "Song of the Year", "at the Otto Awards"],
+                 ["Shot", "A music video", "for her upcoming release"],
+                 ["Opened for", "West 22nd", "on April 25, a band with nearly one million monthly listeners on Spotify"]],
+          title: "Isabella Allon",
+          sleeve: { find: "Isabella Allon", artist: "Isabella Allon", track: "Lover", alt: "Cover of Lover by Isabella Allon", cap: "Lover, released April 3, 2026", href: "https://open.spotify.com/artist/2iERIi50FwSNzNeT6j20K8" },
+          text: ["We signed and managed her, helped develop her creative vision, connected her to real opportunities, and made sure she stayed in full control of who she is.",
+                 "I reached out to bookers and other artists for live dates, built her content calendar, and worked with her on getting more out of every post."] },
         { dots: "count:1500:+1,500", alt: "+1,500", title: "One dot for every monthly listener", text: "While we worked with her, Isabella grew by over 1,500 monthly listeners." },
         { split: { src: "assets/work/mh-inc/uta.webp", w: 1400, h: 1866, cap: "Myself with Nehru Madan at the UTA NYC offices pitching honestav" }, flip: true,
           text: ["We also completed a full A&R pitch for potential client honestav to UTA representatives. The pitch was named the top in the class."],
@@ -248,15 +261,19 @@ SITE_CONFIG.pages = {
     { slug: "lineup", sym: "lineup", title: ["Lineup"], role: "Co-creator and project lead", when: "Mar 2026 to now, Syracuse",
       lead: "Lineup is a recruiting network for rugby, built for players of all ages and especially early development, the years that lead to college and pro play. Players build a real profile and coaches actually find them.",
       blocks: [
-        { say: ["Rugby comes first, with other sports to follow. It began as an AI film-analysis platform I built, using the Syracuse men's rugby team as a test. I co-created it and lead the project, from the pitch to the build, and in September I presented the MVP proposal to my two advisors. In October it grew into a three-sided network of players, coaches and programs."], side: "right" },
-        { list: ["Pitched the Lineup MVP in September 2026: a focused first version with links instead of uploads, and a \"who's viewed me\" feature that turns a directory into a network",
-                 "Began as an AI film-analysis tool: a computer-vision pipeline that detects every player, tracks body position, and writes coaching reports with AI agents",
-                 "Produced the 58-second Lineup pitch film in Remotion and designed the brand identity and proposal deck",
-                 "Expanded the plan into a three-sided network: players, coaches and programs, with a coaching openings board so coaches can apply to colleges, high schools and academies",
-                 "Tested the leading open-source detectors on real match footage to choose the vision model for automatic highlights",
-                 "Built on Next.js, Supabase and Vercel"], title: "What I did" },
+        { film: { img: "lineup-breakdown.jpg", mini: "lineup-breakdown-mini.mp4", full: "../work/lineup/media/lineup-breakdown.mp4", label: "Watch the full breakdown, 3 minutes" } },
+        { say: ["That is real Syracuse match film. The computer finds and follows the players, then the coaching is drawn on top: who has the ball, where the space is, what to take to practice.",
+                "I co-created Lineup and lead it, from the pitch to the build. It began as film analysis, using the Syracuse men's rugby team as a test. In September I presented the MVP proposal to my two advisors, and in October it grew into a network of players, coaches and programs."], side: "right" },
+        { title: "What I'm doing",
+          shots: [
+            { clip: "lineup-3d", w: 1600, h: 500, name: "Turning film into 3D", text: "I'm teaching Lineup to rebuild a play on a 3D field straight from the film. It's a computer draft, so a coach still fixes the spots it gets wrong.", alt: "Match film with the players marked, beside the same play on a 3D field" },
+            { clip: "lineup-map", w: 1120, h: 630, name: "Mapping the whole match", text: "Every kick-off, lineout, scrum and penalty sits on one timeline. Press one and that play runs.", alt: "The Match screen: a play on top, the match timeline underneath" },
+            { clip: "lineup-board", w: 1120, h: 630, name: "Building a play board", text: "Turn a play around, see it from above, then draw another way to run it.", alt: "A lineout on the 3D play board, seen from different sides" },
+            { clip: "lineup-fix", w: 1120, h: 630, name: "Letting coaches correct it", text: "When the computer isn't sure, it says so. The coach puts it right, and every fix is saved to train the next version.", alt: "The Fix the spots screen: match film with players marked and a panel to correct one" },
+            { clip: "lineup-reel", w: 1120, h: 630, name: "Making highlight videos", text: "Pick the clips, add a name, and Lineup makes the video.", alt: "The highlight video screen, from choosing clips to the finished video" }
+          ] },
         { showcase: "lineup" },
-        { skills: "Product strategy, network design, computer vision, AI agents, brand design, sports tech, video production." }
+        { skills: "Product strategy, network design, computer vision, AI agents, brand design, sports tech, video production. Built on Next.js, Supabase and Vercel." }
       ] },
 
     { slug: "crates", sym: "crates", title: ["Crates"], role: "Letterboxd for albums", when: "Live, with real users",
@@ -302,10 +319,6 @@ SITE_CONFIG.showcases = {
       ],
       watching: "Players know they're not shouting into the void. Coaches see real signal. That one feature is the difference between a listing site and a network.",
       scope: "Rugby first, all ages, early development to college and pro. More sports next.",
-      // Dec 2026 trailer (old film kept: lineup-showcase.mp4, steps THE PROBLEM..WHAT'S NEXT, marks 0,9,14,19,24,30,34,37,46)
-      app: { src: "assets/work/lineup/media/lineup-trailer.mp4", poster: "assets/work/lineup/media/lineup-trailer-poster.jpg", night: true,
-             sound: "Watch with sound", label: "Lineup trailer: a coach breaks down match film, shares a moment, and a player's highlight reel reaches a recruiter",
-             steps: ["The film", "Mark", "Breakdown", "Share", "My moments", "My reel", "Recruiters"], marks: [0, 6, 11.5, 22.6, 28.1, 35.8, 42.7] },
       stills: {
         label: "Inside the film room",
         items: [
