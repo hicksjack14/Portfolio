@@ -96,18 +96,6 @@
   }
 
   /* ---------- Chapter 2: where it started (film analysis) ---------- */
-  function trailerPlayer(t) {
-    var box = h('div', 'sc-trailer');
-    var v = document.createElement('video'); v.preload = 'none'; v.poster = t.poster; v.setAttribute('playsinline', ''); v.src = t.src;
-    var btn = h('button', 'sc-play'); btn.type = 'button'; btn.setAttribute('aria-label', 'Play the Lineup pitch film');
-        btn.addEventListener('click', function () { btn.classList.add('gone'); v.controls = true; v.play(); });
-    add(box, v, btn);
-    var cap = h('div', 'sc-cap', t.caption);
-    var wrap = h('div'); add(wrap, box, cap);
-    wrap._video = v;
-    return wrap;
-  }
-
   function compare(c) {
     var row = h('div', 'sc-compare');
     var a = h('div', 'sc-cmp sc-cmp--them'); add(a, h('span', 'sc-cmp-k', c.them), h('span', 'sc-cmp-price', c.themPrice), h('span', 'sc-cmp-t', c.themText));
@@ -271,9 +259,13 @@
 
   function visionChapter(d) {
     var ch = h('section', 'sc-ch sc-ch--vision'); var vids = [], stops = [];
-    add(ch, kicker(d.kicker), tagline(d.tagline));
-    if (d.intro) ch.appendChild(reveal(h('p', 'sc-body', d.intro), 1));
-    if (d.trailer) { var tr = trailerPlayer(d.trailer); vids.push(tr._video); ch.appendChild(reveal(tr, 0)); }
+    // the words on the left, the trailer looping on the right; press it for the whole film with sound
+    var start = h('div', 'sc-start'), words = h('div');
+    add(words, kicker(d.kicker), tagline(d.tagline));
+    if (d.intro) words.appendChild(reveal(h('p', 'sc-body', d.intro), 1));
+    start.appendChild(words);
+    if (d.trailer && window.stageKit) start.appendChild(reveal(window.stageKit.demo(d.trailer, 'Lineup'), 1));
+    ch.appendChild(start);
     ch.appendChild(compare(d.compare));
     ch.appendChild(problems(d.problems, d.problemsNote));
     var pp = pipeline(d); stops.push(pp._stop); (pp._vids || []).forEach(function (v) { vids.push(v); }); ch.appendChild(pp);

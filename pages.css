@@ -6,7 +6,7 @@ html.rp-open{overflow:hidden}
 .rp i,.rp b{font-style:normal;font-weight:inherit}
 
 .rp-bar{position:sticky;top:0;z-index:5;height:0;display:flex;justify-content:space-between;align-items:flex-start}
-.rp-bar::before{content:"";position:absolute;inset:0 0 auto;height:5.5rem;background:linear-gradient(var(--bg) 45%,transparent);pointer-events:none}
+.rp-bar::before{content:"";position:absolute;inset:0 0 auto;height:5.5rem;background:linear-gradient(var(--bg) 66%,transparent);pointer-events:none}
 .rp-bar a{position:relative;margin-top:max(.95rem,env(safe-area-inset-top));font-size:.9rem;text-decoration:none;color:var(--st-soft);padding:.75rem 0;min-height:2.75rem;transition:color .2s}
 .rp-bar a:hover{color:var(--text)}
 .rp-back{margin-left:var(--st-gut);font-weight:600;color:var(--text)!important;display:inline-flex;align-items:center;gap:.9rem;padding-right:1rem!important}

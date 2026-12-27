@@ -401,6 +401,7 @@ SITE_CONFIG.showcases = {
       name: "LINEUP VISION",
       tagline: ["IT STARTED WITH", "FILM ANALYSIS."],
       detectVideo: "assets/work/lineup/media/detect-rfdetr.mp4",
+      trailer: { img: "lineup-trailer.jpg", mini: "lineup-trailer-mini.mp4", full: "../work/lineup/media/lineup-trailer.mp4", label: "Watch the trailer" },
       intro: "Lineup began as an AI film-analysis platform for rugby, built with the Syracuse men's rugby team as a test. It taught me the sport's real problems, and its computer vision is what will power Lineup's Phase 2 highlights.",
       compare: { them: "Other tools", themPrice: "STORE IT.", themText: "Your footage sits in a folder.", us: "Lineup", usText: "Watches it, then tells you what happened." },
       problems: [
