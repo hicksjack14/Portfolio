@@ -273,7 +273,7 @@
     var ch = h('section', 'sc-ch sc-ch--vision'); var vids = [], stops = [];
     add(ch, kicker(d.kicker), tagline(d.tagline));
     if (d.intro) ch.appendChild(reveal(h('p', 'sc-body', d.intro), 1));
-    var tr = trailerPlayer(d.trailer); vids.push(tr._video); ch.appendChild(reveal(tr, 0));
+    if (d.trailer) { var tr = trailerPlayer(d.trailer); vids.push(tr._video); ch.appendChild(reveal(tr, 0)); }
     ch.appendChild(compare(d.compare));
     ch.appendChild(problems(d.problems, d.problemsNote));
     var pp = pipeline(d); stops.push(pp._stop); (pp._vids || []).forEach(function (v) { vids.push(v); }); ch.appendChild(pp);

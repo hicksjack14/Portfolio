@@ -141,7 +141,7 @@ SITE_CONFIG.stage = {
     crown: { photos: [["uncrowned-desk.webp", "Jack Hicks in the Ariel Helwani Show studio"], ["uncrowned-crew.webp", "Jack Hicks with the Boys in the Back crew"]], text: "On air weekly for Boys in the Back, plus shadowing across every department." },
     espys: { text: "Escorted talent through the whole live broadcast on July 15, 2026, and moved more of them where they needed to be all night. A close look at live TV at full scale." },
     mh: { clip: "mh-deck.mp4", poster: "mh-deck.jpg", text: "Pitching honestav to UTA in person in New York. I also ran the rollout of three singles for Isabella Allon." },
-    otn: { clip: "lac-mini.mp4", poster: "lac.jpg", text: "Interviews I write myself, 5 to 10 minutes each. Before that I cut two to four cameras live and booked more than 10 artists." },
+    otn: { clip: "lac-mini.mp4", poster: "lac.jpg", text: "Interviews I write myself, 10 to 20 minutes each. Before that I cut two to four cameras live and booked more than 10 artists." },
     olered: { text: "A five-story music venue and restaurant in Nashville. I guided guests through events and supported artists and VIPs during nights like Spotify House at CMA Fest." },
     dorm: { clip: "dorm-mini.mp4", poster: "dorm-set.jpg", text: "tinyDORM, our stage for Syracuse student musicians. This one is ÉTN & Friends, May 2024." },
     syracuse: { text: "The Newhouse School of Public Communications: Television, Radio and Film on the Entertainment Business track, with minors in Business and History." },
@@ -192,7 +192,7 @@ SITE_CONFIG.pages = {
       lead: "Loud and Clear puts live performances on Orange Television Network, Syracuse's student station. I sit down with the artists.",
       blocks: [
         { split: { demo: { img: "lac.jpg", mini: "lac-mini.mp4", full: "lac-full.mp4", label: "Watch full screen" } }, wide: true, title: "I write every question",
-          text: ["Each interview runs 5 to 10 minutes and airs in the same episode as the performance.", "This one is my conversation with Daniel Mason, from October 2026."],
+          text: ["Each interview runs 10 to 20 minutes and airs in the same episode as the performance.", "This one is my conversation with Daniel Mason, from October 2026."],
           link: ["The whole episode", "https://www.youtube.com/watch?v=YCOf3qyZrRA"] },
         { rows: [["Camera operator", "I started on Loud and Clear as a camera operator."],
                  ["Day of show", "By my second semester I was running day of show."],
@@ -402,7 +402,6 @@ SITE_CONFIG.showcases = {
       tagline: ["IT STARTED WITH", "FILM ANALYSIS."],
       detectVideo: "assets/work/lineup/media/detect-rfdetr.mp4",
       intro: "Lineup began as an AI film-analysis platform for rugby, built with the Syracuse men's rugby team as a test. It taught me the sport's real problems, and its computer vision is what will power Lineup's Phase 2 highlights.",
-      trailer: { src: "assets/work/lineup/media/lineup-pitch-film.mp4", poster: "assets/work/lineup/media/lineup-pitch-poster.jpg", caption: "The pitch film, 58 seconds, built in Remotion" },
       compare: { them: "Other tools", themPrice: "STORE IT.", themText: "Your footage sits in a folder.", us: "Lineup", usText: "Watches it, then tells you what happened." },
       problems: [
         { t: "Decision-making under pressure", d: "Players struggle to read a closing defence and pick pass, kick or carry." },
